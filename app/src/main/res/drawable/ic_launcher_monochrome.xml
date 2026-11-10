@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Centered in 108x108 within 66dp safe zone (x: 21..87, y: 21..87) -->
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M37,42 L71,42 C72.66,42 74,43.34 74,45 L70,72 C69.8,73.7 68.3,75 66.6,75 L41.4,75 C39.7,75 38.2,73.7 38,72 L34,45 C34,43.34 35.34,42 37,42 Z" />
+    <path
+        android:strokeColor="#FF000000"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M46,42 C46,36 49,31 54,31 C59,31 62,36 62,42" />
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M54,50 C57,48 61,49 63,52 C63,55 60,59 54,61 C53,57 52,53 54,50 Z" />
+</vector>
