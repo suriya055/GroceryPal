@@ -5,12 +5,15 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -32,13 +35,21 @@ class UserPreferencesRepository @Inject constructor(
         val ROUND_CASH_CHANGE_INR = booleanPreferencesKey("round_cash_change_inr")
     }
 
-    val userPreferencesFlow: Flow<UserPreferences> = context.dataStore.data.map { preferences ->
-        UserPreferences(
-            daysBeforeExpiryToNotify = preferences[PreferencesKeys.DAYS_BEFORE_EXPIRY] ?: 3,
-            defaultCurrencyCode = preferences[PreferencesKeys.DEFAULT_CURRENCY] ?: "USD",
-            roundCashChangeInr = preferences[PreferencesKeys.ROUND_CASH_CHANGE_INR] ?: false
-        )
-    }
+    val userPreferencesFlow: Flow<UserPreferences> = context.dataStore.data
+        .catch { exception ->
+            if (exception is IOException) {
+                emit(emptyPreferences())
+            } else {
+                throw exception
+            }
+        }
+        .map { preferences ->
+            UserPreferences(
+                daysBeforeExpiryToNotify = preferences[PreferencesKeys.DAYS_BEFORE_EXPIRY] ?: 3,
+                defaultCurrencyCode = preferences[PreferencesKeys.DEFAULT_CURRENCY] ?: "USD",
+                roundCashChangeInr = preferences[PreferencesKeys.ROUND_CASH_CHANGE_INR] ?: false
+            )
+        }
 
     suspend fun updateDaysBeforeExpiry(days: Int) {
         require(days in 0..30) { "Days must be between 0 and 30" }
