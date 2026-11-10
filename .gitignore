@@ -1,0 +1,37 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.idea/
+.DS_Store
+/build
+/*/build
+build/
+app/build/
+core-engine/build/
+captures/
+.externalNativeBuild
+.cxx
+*.apk
+*.aab
+output.json
+
+# Keystore files
+*.jks
+*.keystore
+
+# Google Services (if any)
+google-services.json
+
+# Log files
+*.log
+
+# OS generated
+Thumbs.db
+ehthumbs.db
+Desktop.ini

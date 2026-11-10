@@ -1,0 +1,156 @@
+# GroceryPal — Android Grocery Shopping Manager & Calculation Engine
+
+GroceryPal is a production-grade, offline-first Android application designed to plan, track, and optimize grocery shopping with a mathematically precise calculation engine.
+
+---
+
+## 1. Architecture Overview
+
+GroceryPal is structured using **Clean Architecture + MVVM** with strict layer separation:
+
+```
+GroceryPal/
+├── core-engine/                   # Pure Kotlin Domain Module (Zero Android dependencies)
+│   └── src/
+│       ├── main/kotlin/com/grocerypal/core/engine/
+│       │   ├── calculator/        # GroceryCalculationEngine (Deterministic math)
+│       │   ├── converter/         # UnitConverter (g/kg/oz/lb, ml/L/fl oz/gal)
+│       │   └── model/             # Money (BigDecimal), Units, Taxes, Discounts, Summaries
+│       └── test/kotlin/           # 100% test suite for mathematical accuracy
+│
+├── app/                           # Android Application Module
+│   └── src/main/java/com/grocerypal/
+│       ├── data/                  # Room DB (Entities, DAOs, Database, Repositories)
+│       ├── domain/                # Use-cases & domain interfaces
+│       ├── di/                    # Hilt Dependency Injection Modules
+│       └── ui/                    # Jetpack Compose UI (Material 3)
+│           ├── home/              # Multiple lists, creation, duplicate, archive, progress
+│           ├── listdetail/        # Active vs. Checked items, sticky totals bar, store mode
+│           ├── addedititem/       # History autocomplete, live calculation preview
+│           ├── common/            # Empty states, shared UI components
+│           ├── navigation/        # Type-safe Navigation Compose routes
+│           └── theme/             # Fresh Green Material 3 dynamic color scheme
+```
+
+### Key Engineering Guarantees
+1. **Zero Floating-Point Drift**: All monetary calculations use `BigDecimal` with explicit scale and `RoundingMode.HALF_UP`.
+2. **Offline-First**: Room database is the single source of truth. All data survives app restarts, process death, and configuration changes.
+3. **Missing Price Isolation**: Items without user-entered prices are strictly tracked and counted separately—never silently coerced to zero.
+4. **Deterministic Bill Splitting**: Total cents/paise are divided evenly, and any remaining minor units are deterministically distributed one cent each to the first $R$ participants so the sum strictly matches the grand total.
+5. **Exact Budget Alerts**: Flags lists at exactly 80.00% (`WARNING_80`) and 100.00% (`EXCEEDED_100`).
+
+---
+
+## 2. Prerequisites
+- **JDK**: Java 21 (bundled JetBrains Runtime or standard OpenJDK 21)
+- **Android SDK**: Compile SDK 35, Min SDK 26, Target SDK 35
+- **Gradle**: 8.9 (via included `./gradlew` wrapper)
+- **Android Gradle Plugin (AGP)**: 8.7.2
+- **Kotlin**: 2.0.20 (with Compose Compiler 2.0.20)
+
+---
+
+## 3. Build & Test Instructions
+
+### Run Core Engine Unit Tests
+```bash
+./gradlew :core-engine:test
+```
+
+### Build Debug APK
+```bash
+./gradlew :app:assembleDebug
+```
+The output APK is generated at:
+`app/build/outputs/apk/debug/app-debug.apk`
+
+---
+
+## 4. Verification Checklist (MVP Phase)
+
+- [x] **Project Structure & Dependency Catalog**: Version catalog in `gradle/libs.versions.toml` with verified artifacts.
+- [x] **Pure Kotlin Calculation Engine**: Independent JVM module with `BigDecimal` arithmetic, `Money` value object, and `RoundingMode.HALF_UP`.
+- [x] **Core Engine Test Suite**:
+  - Line totals with decimal quantities (e.g. 1.375 kg @ $4.80/kg = $6.60)
+  - Percentage discounts (e.g. 15% off $20.00 = $3.00 off, net $17.00)
+  - Fixed discounts (e.g. $2.50 off $10.00 = $7.50 net)
+  - Tax-exclusive ($10 + 8% = $10.80) vs. Tax-inclusive ($10.80 with 8% embedded = $10 net + $0.80 tax)
+  - Buy-2-Get-1 Free & "3 for fixed price" bundle offers
+  - Unit conversions round-trips (kg <-> g, lb <-> g)
+  - Bill splitting remainder penny allocation (e.g. $10.00 / 3 -> $3.34, $3.33, $3.33 = $10.00)
+  - Budget thresholds at exactly 80.00% and 100.00%
+  - Isolated missing price detection
+- [x] **Room Local Persistence**:
+  - `ShoppingListEntity`, `ListItemEntity`, `CategoryEntity`
+  - Money stored as integer minor units (`Long`) and quantities as `BigDecimal` strings
+  - Pre-populated starter categories clearly labeled as `SAMPLE DATA`
+- [x] **Jetpack Compose UI (Material 3)**:
+  - Fresh Green palette (`#2E7D32`), light/dark and dynamic theme support
+  - Multiple lists management (Active vs. Archived tabs, create, duplicate, rename, delete)
+  - List detail screen with checked items automatically moved to bottom
+  - Sticky bottom totals bar updating in real time
+  - Add/Edit item screen with live calculation preview and purchase history autocomplete
+  - Full TalkBack accessibility and minimum 48dp touch targets
+
+---
+
+## 5. Xiaomi / MIUI / HyperOS Device Optimization for Reminders
+
+Xiaomi devices running MIUI or HyperOS enforce aggressive background process limits that can terminate `WorkManager` background workers and suppress scheduled notifications if battery saver policies are left on defaults.
+
+To guarantee that daily expiry reminders trigger reliably:
+
+1. **Enable Autostart**:
+   - Go to **Settings > Apps > Manage Apps > GroceryPal**.
+   - Toggle **Autostart** (or *Allow background auto-start*) to **ON**.
+2. **Disable MIUI Battery Saver**:
+   - In the same app info menu, scroll to **Battery Saver**.
+   - Change selection from *"MIUI Battery Saver (recommended)"* to **"No restrictions"**.
+3. **Lock App in Recent Tasks**:
+   - Open GroceryPal and swipe up to the **Recent Apps** screen.
+   - Long-press (or drag down) on the GroceryPal card and tap the **Lock Icon** (🔒). This prevents the MIUI cleaner from purging the app process.
+4. **Notification Channel Importance (Android 13+)**:
+   - Ensure the notification channel `grocerypal_expiry_channel` is allowed with banner/pop-up privileges in **Settings > Notifications**.
+
+---
+
+## 6. Release Build & Cryptographic Signing
+
+GroceryPal uses R8 code shrinking and resource optimization in `release` builds (`isMinifyEnabled = true`), guarded by strict ProGuard keep rules in `app/proguard-rules.pro` for Room entities, Hilt ViewModels, Compose, ML Kit, and WorkManager.
+
+### Generating a Production Keystore
+Generate a private release keystore using the standard JDK `keytool` utility (never commit `.keystore` or `.jks` files to version control):
+```bash
+keytool -genkeypair -v \
+  -keystore grocerypal-release.jks \
+  -alias grocerypal-key \
+  -keyalg RSA \
+  -keysize 2048 \
+  -validity 10000 \
+  -storetype PKCS12
+```
+
+### Configuring Production Signing via Environment Variables
+To sign production APKs or Android App Bundles without hardcoding secrets:
+
+1. Store the credentials outside git (e.g. in your secure local `~/.gradle/gradle.properties` or CI/CD secrets):
+   ```properties
+   GROCERYPAL_KEYSTORE_PATH=/path/to/grocerypal-release.jks
+   GROCERYPAL_KEYSTORE_PASSWORD=your_secure_keystore_password
+   GROCERYPAL_KEY_ALIAS=grocerypal-key
+   GROCERYPAL_KEY_PASSWORD=your_secure_key_password
+   ```
+
+2. Assemble the production release APK:
+   ```bash
+   ./gradlew :app:assembleRelease
+   ```
+   Or assemble an Android App Bundle (AAB) for Google Play:
+   ```bash
+   ./gradlew :app:bundleRelease
+   ```
+
+### Backup Rationale (`android:allowBackup="false"`)
+`android:allowBackup` is deliberately configured to `false` in `AndroidManifest.xml`.
+GroceryPal is a privacy-first, offline financial and inventory management tool. Automatic, unencrypted Android cloud backups across arbitrary cloud endpoints risk leaking private household spending, budget constraints, and custom item history. Instead, GroceryPal provides an in-app, user-controlled, deterministic JSON export and import facility with schema version validation and corrupted file rejection.
+
