@@ -21,8 +21,8 @@ import androidx.compose.ui.res.painterResource
 import com.grocerypal.R
 import kotlinx.coroutines.delay
 
-val SplashGradientTop = Color(0xFFF5FAF4)
-val SplashGradientBottom = Color(0xFFDAF8E7)
+val SplashGradientTop = Color(0xFFF3FDF5)
+val SplashGradientBottom = Color(0xFFC4EFD3)
 
 /**
  * Aspect Ratio Scaling Decision Rule for InAppSplashScreen:
