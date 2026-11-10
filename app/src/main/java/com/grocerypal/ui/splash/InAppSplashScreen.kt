@@ -14,6 +14,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -22,13 +23,15 @@ import kotlinx.coroutines.delay
 
 /**
  * Full-screen in-app splash screen showing the branded startup artwork.
- * Uses ContentScale.Fit so the image is never distorted or awkwardly cropped across
- * tall, short, or wide tablet screens, with the exact extracted brand color (#FFD0E7CB)
- * filling any background margins.
+ * Uses a vertical gradient background sampled directly from the artwork's top-center (#F5FAF4)
+ * and bottom-center (#DAF8E7) edges, eliminating visible seams.
  *
  * Dismisses deterministically once the initial warm-up period completes (minimum 800 ms
  * to prevent flickering), and is immediately skippable via user tap.
  */
+val SplashGradientTop = Color(0xFFF5FAF4)
+val SplashGradientBottom = Color(0xFFDAF8E7)
+
 @Composable
 fun InAppSplashScreen(
     onDismiss: () -> Unit,
@@ -39,10 +42,14 @@ fun InAppSplashScreen(
         onDismiss()
     }
 
+    val gradientBrush = Brush.verticalGradient(
+        colors = listOf(SplashGradientTop, SplashGradientBottom)
+    )
+
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(0xFFD0E7CB))
+            .background(gradientBrush)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
