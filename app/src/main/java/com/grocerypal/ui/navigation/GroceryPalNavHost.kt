@@ -419,18 +419,6 @@ private fun NavHostContent(
             )
         }
 
-        composable(route = Screen.Recipes.route) {
-            val viewModel: RecipeViewModel = hiltViewModel()
-            RecipeListScreen(
-                onNavigateBack = { navController.popBackStack() },
-                onNavigateToAddRecipe = { navController.navigate(Screen.AddEditRecipe.createRoute()) },
-                onNavigateToRecipeDetail = { recipeId ->
-                    navController.navigate(Screen.RecipeDetail.createRoute(recipeId))
-                },
-                viewModel = viewModel
-            )
-        }
-
         composable(
             route = Screen.AddEditRecipe.route,
             arguments = listOf(
