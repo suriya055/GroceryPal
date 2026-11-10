@@ -17,19 +17,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.material.icons.outlined.Analytics
-import androidx.compose.material.icons.outlined.Backup
-import androidx.compose.material.icons.outlined.DateRange
-import androidx.compose.material.icons.outlined.Inventory2
-import androidx.compose.material.icons.outlined.RestaurantMenu
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.ShoppingBag
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
@@ -82,7 +71,6 @@ fun HomeScreen(
     var showCreateDialog by remember { mutableStateOf(false) }
     var listToRename by remember { mutableStateOf<ShoppingList?>(null) }
     var listToDelete by remember { mutableStateOf<ShoppingList?>(null) }
-    var showOverflowMenu by remember { mutableStateOf(false) }
     var isSearchActive by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
 
@@ -120,7 +108,8 @@ fun HomeScreen(
                     }
                 },
                 actions = {
-                    // Visible Action 1: Search toggle
+                    // Search toggle only: Gear and 3-dot overflow removed from Home
+                    // (Settings, Backup, Price comparison, Insights, Pantry, and Meals live in footer / More)
                     IconButton(onClick = {
                         isSearchActive = !isSearchActive
                         if (!isSearchActive) searchQuery = ""
@@ -129,90 +118,6 @@ fun HomeScreen(
                             imageVector = if (isSearchActive) Icons.Default.Close else Icons.Default.Search,
                             contentDescription = if (isSearchActive) "Close search" else "Search lists",
                             tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-
-                    // Visible Action 2: Settings
-                    IconButton(onClick = onNavigateToSettings) {
-                        Icon(
-                            imageVector = Icons.Outlined.Settings,
-                            contentDescription = "Settings",
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-
-                    // Overflow Menu: Remaining Actions
-                    IconButton(onClick = { showOverflowMenu = true }) {
-                        Icon(
-                            imageVector = Icons.Default.MoreVert,
-                            contentDescription = "More options",
-                            tint = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-
-                    DropdownMenu(
-                        expanded = showOverflowMenu,
-                        onDismissRequest = { showOverflowMenu = false }
-                    ) {
-                        DropdownMenuItem(
-                            text = { Text("Recipes") },
-                            onClick = {
-                                showOverflowMenu = false
-                                onNavigateToRecipes()
-                            },
-                            leadingIcon = {
-                                Icon(Icons.Outlined.RestaurantMenu, contentDescription = null)
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Weekly Meal Plan") },
-                            onClick = {
-                                showOverflowMenu = false
-                                onNavigateToMealPlan()
-                            },
-                            leadingIcon = {
-                                Icon(Icons.Outlined.DateRange, contentDescription = null)
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Pantry & Inventory") },
-                            onClick = {
-                                showOverflowMenu = false
-                                onNavigateToPantry()
-                            },
-                            leadingIcon = {
-                                Icon(Icons.Outlined.Inventory2, contentDescription = null)
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Compare Product Prices") },
-                            onClick = {
-                                showOverflowMenu = false
-                                onNavigateToPriceComparison()
-                            },
-                            leadingIcon = {
-                                Icon(Icons.Default.SwapHoriz, contentDescription = null)
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Insights") },
-                            onClick = {
-                                showOverflowMenu = false
-                                onNavigateToInsights()
-                            },
-                            leadingIcon = {
-                                Icon(Icons.Outlined.Analytics, contentDescription = null)
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Backup and Export") },
-                            onClick = {
-                                showOverflowMenu = false
-                                onNavigateToBackup()
-                            },
-                            leadingIcon = {
-                                Icon(Icons.Outlined.Backup, contentDescription = null)
-                            }
                         )
                     }
                 },
