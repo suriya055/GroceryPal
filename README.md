@@ -173,16 +173,22 @@ Product barcodes captured via CameraX / ML Kit or manually entered are stored in
 
 ---
 
-## 9. Plain-Language Privacy Statement
+## 9. Plain-Language Privacy Statement & Verified Manifest Disclosures
 
-**GroceryPal is built on a strict zero-data-collection, offline-first privacy model:**
+**GroceryPal is built on a strict privacy-first model with full architectural transparency:**
 
-1. **No Internet Permission**: The app does not request or hold `android.permission.INTERNET`. It cannot connect to the internet, upload telemetric data, or make background HTTP requests.
-2. **Zero Third-Party Trackers**: No analytics SDKs, crash trackers, ad frameworks, or fingerprinting libraries are included in the source code or binary dependencies.
-3. **Local On-Device Storage**: All shopping lists, item prices, trip histories, pantry stocks, recipes, and preferences are stored exclusively on the device in a sandboxed SQLite database (`grocerypal.db`) managed by Android Room.
-4. **Camera & Microphone Isolation**:
-   - **Camera (`CAMERA`)**: Used exclusively to read 1D/2D barcodes using Google ML Kit's on-device vision model. No photos or video frames are ever written to disk or transmitted off-device.
-   - **Microphone (`RECORD_AUDIO`)**: Used exclusively when the user activates the speech recognizer in Voice Quick-Add. Audio streams directly to Android's local speech service and is never recorded or saved.
-5. **Local Export & Backup**: Backup files (plain JSON) and spending reports (CSV) are written only when the user explicitly triggers an export via Android's system document picker (`ACTION_CREATE_DOCUMENT`).
+1. **Manifest Permissions (Verified via `aapt dump permissions app-release.apk`)**:
+   - `android.permission.CAMERA`: Required for camera preview in the on-device barcode scanner.
+   - `android.permission.RECORD_AUDIO`: Required for microphone input in Voice Quick-Add.
+   - `android.permission.POST_NOTIFICATIONS`: Required on Android 13+ for local scheduled pantry expiry reminders.
+   - `android.permission.INTERNET`: **Merged transitively** into the release APK manifest by Google ML Kit's internal transport dependency (`com.google.android.datatransport:transport-backend-cct:2.3.3`). GroceryPal's own application code contains zero networking code, zero HTTP clients, zero analytics SDKs, and zero cloud backend servers.
+   - `android.permission.ACCESS_NETWORK_STATE`: Merged transitively by AndroidX WorkManager and DataTransport.
+   - `android.permission.WAKE_LOCK` & `RECEIVE_BOOT_COMPLETED`: Used by AndroidX WorkManager to reschedule local pantry expiry checks across device reboots.
+   - `android.permission.FOREGROUND_SERVICE`: Used by AndroidX WorkManager for prolonged background jobs if required.
+2. **Bundled Vision Model**: Barcode scanning utilizes the **bundled** artifact `com.google.mlkit:barcode-scanning:17.3.0`. The machine vision model (`libbarhopper_v3.so`) is packaged directly inside the APK; it does not download vision models dynamically from Google Play Services.
+3. **Speech Recognition Service Disclosure**: Voice Quick-Add interfaces with Android's system `SpeechRecognizer` API. GroceryPal itself neither records nor stores audio files. However, users should note that the device's selected OS speech recognition service (such as Google Speech Services) may process or transmit audio to its speech recognition servers depending on the device's system settings.
+4. **Zero Third-Party Trackers**: No analytics SDKs, crash trackers, ad frameworks, or fingerprinting libraries are included in the source code.
+5. **Local On-Device Storage**: All shopping lists, item prices, trip histories, pantry stocks, recipes, and preferences are stored exclusively on the device in a sandboxed SQLite database (`grocerypal.db`) managed by Android Room.
+6. **Local Export & Backup**: Backup files (plain JSON) and spending reports (CSV) are written only when the user explicitly triggers an export via Android's system document picker (`ACTION_CREATE_DOCUMENT`).
 
 

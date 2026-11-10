@@ -95,14 +95,14 @@ fun PrivacyScreen(
 
             PrivacyPillarCard(
                 icon = Icons.Outlined.CloudOff,
-                title = "100% Offline-First Architecture",
-                description = "All shopping lists, item prices, pantry inventories, recipes, and shopping trip records are stored exclusively in your local SQLite/Room database on your device. Nothing is sent to remote servers or cloud accounts."
+                title = "Local-First Architecture & Network Disclosures",
+                description = "All shopping lists, item prices, pantry inventories, recipes, and shopping trip records are stored in your local SQLite/Room database. GroceryPal has no cloud backend, no account system, and no remote server sync. Note on permissions: While GroceryPal's application code makes no HTTP requests, android.permission.INTERNET is merged into the APK manifest transitively by Google's bundled ML Kit barcode library (datatransport backend)."
             )
 
             PrivacyPillarCard(
                 icon = Icons.Outlined.Fingerprint,
-                title = "Zero Tracking & Zero Analytics",
-                description = "We embed no telemetry SDKs, no behavioral trackers, no advertising IDs, and no third-party analytics. We cannot see what you buy, how much you spend, or which stores you frequent."
+                title = "Zero App Analytics & Zero Trackers",
+                description = "GroceryPal embeds no analytics SDKs, no behavioral trackers, no advertising IDs, and no third-party profiling tools. We cannot see what you buy, how much you spend, or which stores you frequent."
             )
 
             PrivacyPillarCard(
@@ -113,14 +113,14 @@ fun PrivacyScreen(
 
             PrivacyPillarCard(
                 icon = Icons.Outlined.Mic,
-                title = "Microphone & Input Privacy",
-                description = "Voice Quick-Add uses your device's built-in Android speech recognizer. Audio is neither recorded nor stored by GroceryPal; only the transcribed text is received to parse items into your shopping list."
+                title = "Microphone & Speech Recognition Service Notice",
+                description = "Voice Quick-Add uses Android's SpeechRecognizer API. GroceryPal neither records nor stores audio files; only the transcribed text is returned to the app. However, depending on your device settings and chosen speech service provider (such as Google Speech Services), your operating system's speech engine may process or transmit audio to its recognition servers."
             )
 
             PrivacyPillarCard(
                 icon = Icons.Outlined.Lock,
-                title = "Financial Data Independence",
-                description = "GroceryPal does not link to credit cards, bank accounts, or store reward systems. All price comparisons and bill calculations are executed deterministically on-device with zero external financial data queries."
+                title = "On-Device Bundled Vision & Financial Isolation",
+                description = "Barcode scanning uses Google ML Kit's bundled barcode model (libbarhopper_v3.so packaged directly within the APK); it does not download vision models dynamically from the web. GroceryPal does not link to credit cards, bank accounts, or store loyalty systems. All financial math is deterministic and runs 100% on-device."
             )
 
             Spacer(modifier = Modifier.height(16.dp))

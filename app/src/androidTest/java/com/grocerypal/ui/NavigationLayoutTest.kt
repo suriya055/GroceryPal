@@ -84,7 +84,7 @@ class NavigationLayoutTest {
         composeTestRule.onNodeWithText("Read Plain-Language Privacy Statement").performScrollTo().performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Our Plain-Language Privacy Pledge").assertIsDisplayed()
-        composeTestRule.onNodeWithText("100% Offline-First Architecture").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Local-First Architecture & Network Disclosures").assertIsDisplayed()
 
         // Pop back to About then to More
         composeTestRule.onNodeWithContentDescription("Navigate back").performClick()
