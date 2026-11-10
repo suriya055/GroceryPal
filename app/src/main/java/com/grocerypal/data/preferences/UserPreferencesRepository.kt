@@ -25,17 +25,25 @@ data class UserPreferences(
     val roundCashChangeInr: Boolean = false
 )
 
-@Singleton
-open class UserPreferencesRepository @Inject constructor(
-    @ApplicationContext private val context: Context
-) {
+interface UserPreferencesRepository {
     object PreferencesKeys {
         val DAYS_BEFORE_EXPIRY = intPreferencesKey("days_before_expiry")
         val DEFAULT_CURRENCY = stringPreferencesKey("default_currency")
         val ROUND_CASH_CHANGE_INR = booleanPreferencesKey("round_cash_change_inr")
     }
 
-    open val userPreferencesFlow: Flow<UserPreferences> = context.dataStore.data
+    val userPreferencesFlow: Flow<UserPreferences>
+    suspend fun updateDaysBeforeExpiry(days: Int)
+    suspend fun updateDefaultCurrency(currencyCode: String)
+    suspend fun updateRoundCashChangeInr(enabled: Boolean)
+}
+
+@Singleton
+class UserPreferencesRepositoryImpl @Inject constructor(
+    @ApplicationContext private val context: Context
+) : UserPreferencesRepository {
+
+    override val userPreferencesFlow: Flow<UserPreferences> = context.dataStore.data
         .catch { exception ->
             if (exception is IOException) {
                 emit(emptyPreferences())
@@ -45,28 +53,28 @@ open class UserPreferencesRepository @Inject constructor(
         }
         .map { preferences ->
             UserPreferences(
-                daysBeforeExpiryToNotify = preferences[PreferencesKeys.DAYS_BEFORE_EXPIRY] ?: 3,
-                defaultCurrencyCode = preferences[PreferencesKeys.DEFAULT_CURRENCY] ?: "USD",
-                roundCashChangeInr = preferences[PreferencesKeys.ROUND_CASH_CHANGE_INR] ?: false
+                daysBeforeExpiryToNotify = preferences[UserPreferencesRepository.PreferencesKeys.DAYS_BEFORE_EXPIRY] ?: 3,
+                defaultCurrencyCode = preferences[UserPreferencesRepository.PreferencesKeys.DEFAULT_CURRENCY] ?: "USD",
+                roundCashChangeInr = preferences[UserPreferencesRepository.PreferencesKeys.ROUND_CASH_CHANGE_INR] ?: false
             )
         }
 
-    open suspend fun updateDaysBeforeExpiry(days: Int) {
+    override suspend fun updateDaysBeforeExpiry(days: Int) {
         require(days in 0..30) { "Days must be between 0 and 30" }
         context.dataStore.edit { preferences ->
-            preferences[PreferencesKeys.DAYS_BEFORE_EXPIRY] = days
+            preferences[UserPreferencesRepository.PreferencesKeys.DAYS_BEFORE_EXPIRY] = days
         }
     }
 
-    open suspend fun updateDefaultCurrency(currencyCode: String) {
+    override suspend fun updateDefaultCurrency(currencyCode: String) {
         context.dataStore.edit { preferences ->
-            preferences[PreferencesKeys.DEFAULT_CURRENCY] = currencyCode.trim().uppercase()
+            preferences[UserPreferencesRepository.PreferencesKeys.DEFAULT_CURRENCY] = currencyCode.trim().uppercase()
         }
     }
 
-    open suspend fun updateRoundCashChangeInr(enabled: Boolean) {
+    override suspend fun updateRoundCashChangeInr(enabled: Boolean) {
         context.dataStore.edit { preferences ->
-            preferences[PreferencesKeys.ROUND_CASH_CHANGE_INR] = enabled
+            preferences[UserPreferencesRepository.PreferencesKeys.ROUND_CASH_CHANGE_INR] = enabled
         }
     }
 }

@@ -18,16 +18,16 @@ import javax.inject.Inject
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val repository: ShoppingListRepository,
-    private val preferencesRepository: UserPreferencesRepository? = null
+    private val preferencesRepository: UserPreferencesRepository
 ) : ViewModel() {
 
-    val defaultCurrencyCode: StateFlow<String> = preferencesRepository?.userPreferencesFlow
-        ?.map { it.defaultCurrencyCode }
-        ?.stateIn(
+    val defaultCurrencyCode: StateFlow<String> = preferencesRepository.userPreferencesFlow
+        .map { it.defaultCurrencyCode }
+        .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = "USD"
-        ) ?: MutableStateFlow("USD")
+        )
 
     private val _selectedTab = MutableStateFlow(0)
     val selectedTab: StateFlow<Int> = _selectedTab.asStateFlow()

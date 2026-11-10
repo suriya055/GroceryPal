@@ -3,8 +3,11 @@ package com.grocerypal.ui.home
 import com.grocerypal.domain.model.ShoppingList
 import com.grocerypal.ui.MainDispatcherRule
 import com.grocerypal.ui.fake.FakeShoppingListRepository
+import com.grocerypal.ui.fake.FakeUserPreferencesRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -20,12 +23,14 @@ class HomeViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private lateinit var repository: FakeShoppingListRepository
+    private lateinit var preferencesRepo: FakeUserPreferencesRepository
     private lateinit var viewModel: HomeViewModel
 
     @Before
     fun setUp() {
         repository = FakeShoppingListRepository()
-        viewModel = HomeViewModel(repository)
+        preferencesRepo = FakeUserPreferencesRepository()
+        viewModel = HomeViewModel(repository, preferencesRepo)
     }
 
     @Test
@@ -86,5 +91,14 @@ class HomeViewModelTest {
         viewModel.deleteList("list-archive")
         val archivedFinal = repository.getArchivedLists().first()
         assertEquals(0, archivedFinal.size)
+    }
+
+    @Test
+    fun testDefaultCurrencyCodeReflectsPreferences() = runTest {
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.defaultCurrencyCode.collect {}
+        }
+        preferencesRepo.updateDefaultCurrency("EUR")
+        assertEquals("EUR", viewModel.defaultCurrencyCode.value)
     }
 }

@@ -16,6 +16,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.grocerypal.MainActivity
 import com.grocerypal.data.preferences.UserPreferencesRepository
+import com.grocerypal.data.preferences.UserPreferencesRepositoryImpl
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertTrue
@@ -35,7 +36,7 @@ class GroceryPalInrEndToEndTest {
     @Before
     fun setUp() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        preferencesRepo = UserPreferencesRepository(context)
+        preferencesRepo = UserPreferencesRepositoryImpl(context)
         // Set default currency to INR before launching navigation flow
         preferencesRepo.updateDefaultCurrency("INR")
     }

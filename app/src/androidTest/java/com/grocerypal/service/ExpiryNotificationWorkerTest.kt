@@ -7,6 +7,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.grocerypal.data.local.GroceryPalDatabase
 import com.grocerypal.data.local.entity.PantryItemEntity
 import com.grocerypal.data.preferences.UserPreferencesRepository
+import com.grocerypal.data.preferences.UserPreferencesRepositoryImpl
 import com.grocerypal.util.ExpirySelectionHelper
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -30,7 +31,7 @@ class ExpiryNotificationWorkerTest {
         database = Room.inMemoryDatabaseBuilder(context, GroceryPalDatabase::class.java)
             .allowMainThreadQueries()
             .build()
-        preferencesRepo = UserPreferencesRepository(context)
+        preferencesRepo = UserPreferencesRepositoryImpl(context)
     }
 
     @After

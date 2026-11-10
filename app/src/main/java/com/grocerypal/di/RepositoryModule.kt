@@ -55,4 +55,10 @@ abstract class RepositoryModule {
     abstract fun bindShoppingTripRepository(
         impl: com.grocerypal.data.repository.ShoppingTripRepositoryImpl
     ): com.grocerypal.domain.repository.ShoppingTripRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindUserPreferencesRepository(
+        impl: com.grocerypal.data.preferences.UserPreferencesRepositoryImpl
+    ): com.grocerypal.data.preferences.UserPreferencesRepository
 }

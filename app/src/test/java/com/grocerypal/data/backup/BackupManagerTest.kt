@@ -118,10 +118,13 @@ class BackupManagerTest {
             .allowMainThreadQueries()
             .build()
 
-        val failingRepo = object : com.grocerypal.data.preferences.UserPreferencesRepository(context) {
+        val failingRepo = object : com.grocerypal.data.preferences.UserPreferencesRepository {
+            override val userPreferencesFlow = kotlinx.coroutines.flow.flowOf(com.grocerypal.data.preferences.UserPreferences())
+            override suspend fun updateDaysBeforeExpiry(days: Int) {}
             override suspend fun updateDefaultCurrency(currencyCode: String) {
                 throw java.io.IOException("Simulated DataStore write failure")
             }
+            override suspend fun updateRoundCashChangeInr(enabled: Boolean) {}
         }
 
         val manager = BackupManager(db, failingRepo)

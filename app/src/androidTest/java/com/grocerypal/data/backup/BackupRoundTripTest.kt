@@ -38,7 +38,7 @@ class BackupRoundTripTest {
         db = Room.inMemoryDatabaseBuilder(context, GroceryPalDatabase::class.java)
             .allowMainThreadQueries()
             .build()
-        preferencesRepository = UserPreferencesRepository(context)
+        preferencesRepository = com.grocerypal.data.preferences.UserPreferencesRepositoryImpl(context)
         backupManager = BackupManager(db, preferencesRepository)
     }
 

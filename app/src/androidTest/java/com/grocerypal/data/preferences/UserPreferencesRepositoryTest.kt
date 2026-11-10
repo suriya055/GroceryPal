@@ -18,7 +18,7 @@ class UserPreferencesRepositoryTest {
     @Before
     fun setUp() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        repository = UserPreferencesRepository(context)
+        repository = UserPreferencesRepositoryImpl(context)
     }
 
     @Test
