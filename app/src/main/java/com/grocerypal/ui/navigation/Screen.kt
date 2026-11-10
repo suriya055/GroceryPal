@@ -38,6 +38,12 @@ sealed class Screen(val route: String) {
         fun createRoute(recipeId: String) = "recipe_detail/$recipeId"
     }
     data object MealPlan : Screen("meal_plan")
+    data object RecipesAndMeals : Screen("recipes_and_meals?tab={tab}") {
+        fun createRoute(tab: Int = 0) = "recipes_and_meals?tab=$tab"
+    }
     data object Insights : Screen("insights")
     data object Backup : Screen("backup")
+    data object More : Screen("more")
+    data object About : Screen("about")
+    data object Privacy : Screen("privacy")
 }
