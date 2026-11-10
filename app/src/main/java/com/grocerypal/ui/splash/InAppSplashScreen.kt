@@ -7,7 +7,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -21,6 +21,42 @@ import androidx.compose.ui.res.painterResource
 import com.grocerypal.R
 import kotlinx.coroutines.delay
 
+val SplashGradientTop = Color(0xFFF5FAF4)
+val SplashGradientBottom = Color(0xFFDAF8E7)
+
+/**
+ * Aspect Ratio Scaling Decision Rule for InAppSplashScreen:
+ *
+ * Source artwork dimensions: 572 x 1024 (aspect ratio AR_img = 572 / 1024 = 0.55859375).
+ * Widest text element: "GroceryPal" title at y=550 px, occupying x in [85..487] px (402 px width,
+ * leaving 14.86% side margin in the source image).
+ *
+ * 1. Narrow / Tall Screens (AR_container <= AR_img):
+ *    - With ContentScale.Crop, height fits screen and sides are symmetrically cropped.
+ *    - For 9:18 (AR=0.500): Crop cuts 5.2% on each side -> title side margin is 10.74% (Safe >= 4%).
+ *    - For 9:19.5 (AR=0.462): Crop cuts 8.7% on each side -> title side margin is 7.47% (Safe >= 4%).
+ *    - For 9:20 (AR=0.450): Crop cuts 9.7% on each side -> title side margin is 6.38% (Safe >= 4%).
+ *    - For AR in [0.425..0.5586], ContentScale.Crop fills the screen while keeping >= 4% title side margin.
+ *
+ * 2. Ultra-Narrow Split Screens (AR_container < 0.425):
+ *    - Crop would reduce title margin below 4.0%.
+ *    - Falls back to ContentScale.Fit over the sampled vertical gradient (#F5FAF4 to #DAF8E7).
+ *
+ * 3. Wider Screens / Tablets / Landscape (AR_container > AR_img, e.g. 9:16 [AR=0.5625], 3:4, 16:9):
+ *    - Using Crop would cut off top and bottom content (the mascot head and tagline).
+ *    - Uses ContentScale.Fit centered over the sampled vertical gradient (#F5FAF4 to #DAF8E7),
+ *      guaranteeing 0% text clipping with seamless edge color blending.
+ */
+fun determineSplashContentScale(width: Float, height: Float): ContentScale {
+    if (height <= 0f || width <= 0f) return ContentScale.Fit
+    val ar = width / height
+    return if (ar in 0.425f..0.5586f) {
+        ContentScale.Crop
+    } else {
+        ContentScale.Fit
+    }
+}
+
 /**
  * Full-screen in-app splash screen showing the branded startup artwork.
  * Uses a vertical gradient background sampled directly from the artwork's top-center (#F5FAF4)
@@ -29,9 +65,6 @@ import kotlinx.coroutines.delay
  * Dismisses deterministically once the initial warm-up period completes (minimum 800 ms
  * to prevent flickering), and is immediately skippable via user tap.
  */
-val SplashGradientTop = Color(0xFFF5FAF4)
-val SplashGradientBottom = Color(0xFFDAF8E7)
-
 @Composable
 fun InAppSplashScreen(
     onDismiss: () -> Unit,
@@ -46,7 +79,7 @@ fun InAppSplashScreen(
         colors = listOf(SplashGradientTop, SplashGradientBottom)
     )
 
-    Box(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
             .background(gradientBrush)
@@ -57,11 +90,13 @@ fun InAppSplashScreen(
             ),
         contentAlignment = Alignment.Center
     ) {
+        val scale = determineSplashContentScale(maxWidth.value, maxHeight.value)
+
         Image(
             painter = painterResource(id = R.drawable.in_app_splash),
             contentDescription = "GroceryPal Splash",
             modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Fit
+            contentScale = scale
         )
     }
 }
