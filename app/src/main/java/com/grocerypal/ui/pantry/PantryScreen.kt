@@ -135,15 +135,27 @@ fun PantryScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Pantry & Inventory") },
+                title = {
+                    Text(
+                        text = "Pantry & Inventory",
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    )
+                },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
+                    IconButton(
+                        onClick = onNavigateBack,
+                        modifier = Modifier.size(48.dp)
+                    ) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
                 actions = {
                     if (lowStockCount > 0) {
-                        IconButton(onClick = { showAddLowStockDialog = true }) {
+                        IconButton(
+                            onClick = { showAddLowStockDialog = true },
+                            modifier = Modifier.size(48.dp)
+                        ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Outlined.PlaylistAdd,
                                 contentDescription = "Add low-stock items to list",

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -90,15 +91,28 @@ fun MealPlanScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text("Weekly Meal Planner", fontWeight = FontWeight.Bold) },
+                title = {
+                    Text(
+                        text = "Weekly Meal Planner",
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    )
+                },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
+                    IconButton(
+                        onClick = onNavigateBack,
+                        modifier = Modifier.size(48.dp)
+                    ) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
                 actions = {
                     if (mealPlanEntries.isNotEmpty()) {
-                        IconButton(onClick = { viewModel.clearPlan() }) {
+                        IconButton(
+                            onClick = { viewModel.clearPlan() },
+                            modifier = Modifier.size(48.dp)
+                        ) {
                             Icon(Icons.Outlined.Delete, contentDescription = "Clear Meal Plan")
                         }
                     }

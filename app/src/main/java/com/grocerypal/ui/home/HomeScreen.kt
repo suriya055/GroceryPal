@@ -1,16 +1,25 @@
 package com.grocerypal.ui.home
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.outlined.Analytics
 import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.DateRange
@@ -18,13 +27,13 @@ import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.RestaurantMenu
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.ShoppingBag
-import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -32,6 +41,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -39,9 +49,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.grocerypal.R
 import com.grocerypal.domain.model.ShoppingList
 import com.grocerypal.ui.common.EmptyStateView
 import com.grocerypal.ui.home.components.CreateListDialog
@@ -68,60 +82,57 @@ fun HomeScreen(
     var showCreateDialog by remember { mutableStateOf(false) }
     var listToRename by remember { mutableStateOf<ShoppingList?>(null) }
     var listToDelete by remember { mutableStateOf<ShoppingList?>(null) }
+    var showOverflowMenu by remember { mutableStateOf(false) }
+    var isSearchActive by remember { mutableStateOf(false) }
+    var searchQuery by remember { mutableStateOf("") }
 
     Scaffold(
         topBar = {
-            CenterAlignedTopAppBar(
+            TopAppBar(
                 title = {
-                    Text(
-                        text = "GroceryPal",
-                        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.primary
-                    )
+                    if (isSearchActive) {
+                        OutlinedTextField(
+                            value = searchQuery,
+                            onValueChange = { searchQuery = it },
+                            placeholder = { Text("Search lists...") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    } else {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Image(
+                                painter = painterResource(id = R.mipmap.ic_launcher_foreground),
+                                contentDescription = "GroceryPal Logo",
+                                modifier = Modifier.size(36.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "GroceryPal",
+                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.primary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
                 },
                 actions = {
-                    IconButton(onClick = onNavigateToRecipes) {
+                    // Visible Action 1: Search toggle
+                    IconButton(onClick = {
+                        isSearchActive = !isSearchActive
+                        if (!isSearchActive) searchQuery = ""
+                    }) {
                         Icon(
-                            imageVector = Icons.Outlined.RestaurantMenu,
-                            contentDescription = "Recipes",
+                            imageVector = if (isSearchActive) Icons.Default.Close else Icons.Default.Search,
+                            contentDescription = if (isSearchActive) "Close search" else "Search lists",
                             tint = MaterialTheme.colorScheme.primary
                         )
                     }
-                    IconButton(onClick = onNavigateToMealPlan) {
-                        Icon(
-                            imageVector = Icons.Outlined.DateRange,
-                            contentDescription = "Weekly Meal Plan",
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                    IconButton(onClick = onNavigateToPantry) {
-                        Icon(
-                            imageVector = Icons.Outlined.Inventory2,
-                            contentDescription = "Pantry and Inventory",
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                    IconButton(onClick = onNavigateToPriceComparison) {
-                        Icon(
-                            imageVector = Icons.Default.SwapHoriz,
-                            contentDescription = "Compare Product Prices",
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                    IconButton(onClick = onNavigateToInsights) {
-                        Icon(
-                            imageVector = Icons.Outlined.Analytics,
-                            contentDescription = "Insights",
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                    IconButton(onClick = onNavigateToBackup) {
-                        Icon(
-                            imageVector = Icons.Outlined.Backup,
-                            contentDescription = "Backup and Export",
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
+
+                    // Visible Action 2: Settings
                     IconButton(onClick = onNavigateToSettings) {
                         Icon(
                             imageVector = Icons.Outlined.Settings,
@@ -129,8 +140,83 @@ fun HomeScreen(
                             tint = MaterialTheme.colorScheme.primary
                         )
                     }
+
+                    // Overflow Menu: Remaining Actions
+                    IconButton(onClick = { showOverflowMenu = true }) {
+                        Icon(
+                            imageVector = Icons.Default.MoreVert,
+                            contentDescription = "More options",
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+
+                    DropdownMenu(
+                        expanded = showOverflowMenu,
+                        onDismissRequest = { showOverflowMenu = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text("Recipes") },
+                            onClick = {
+                                showOverflowMenu = false
+                                onNavigateToRecipes()
+                            },
+                            leadingIcon = {
+                                Icon(Icons.Outlined.RestaurantMenu, contentDescription = null)
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Weekly Meal Plan") },
+                            onClick = {
+                                showOverflowMenu = false
+                                onNavigateToMealPlan()
+                            },
+                            leadingIcon = {
+                                Icon(Icons.Outlined.DateRange, contentDescription = null)
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Pantry & Inventory") },
+                            onClick = {
+                                showOverflowMenu = false
+                                onNavigateToPantry()
+                            },
+                            leadingIcon = {
+                                Icon(Icons.Outlined.Inventory2, contentDescription = null)
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Compare Product Prices") },
+                            onClick = {
+                                showOverflowMenu = false
+                                onNavigateToPriceComparison()
+                            },
+                            leadingIcon = {
+                                Icon(Icons.Default.SwapHoriz, contentDescription = null)
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Insights") },
+                            onClick = {
+                                showOverflowMenu = false
+                                onNavigateToInsights()
+                            },
+                            leadingIcon = {
+                                Icon(Icons.Outlined.Analytics, contentDescription = null)
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Backup and Export") },
+                            onClick = {
+                                showOverflowMenu = false
+                                onNavigateToBackup()
+                            },
+                            leadingIcon = {
+                                Icon(Icons.Outlined.Backup, contentDescription = null)
+                            }
+                        )
+                    }
                 },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background
                 )
             )
@@ -168,8 +254,12 @@ fun HomeScreen(
             }
 
             val currentLists = if (selectedTab == 0) activeLists else archivedLists
+            val displayedLists = remember(currentLists, searchQuery) {
+                if (searchQuery.isBlank()) currentLists
+                else currentLists.filter { it.name.contains(searchQuery.trim(), ignoreCase = true) }
+            }
 
-            if (currentLists.isEmpty()) {
+            if (displayedLists.isEmpty()) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -198,7 +288,7 @@ fun HomeScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(
-                        items = currentLists,
+                        items = displayedLists,
                         key = { it.id }
                     ) { list ->
                         ListCard(

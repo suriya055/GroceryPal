@@ -22,17 +22,25 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.CallSplit
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.CheckCircleOutline
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Payments
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -55,7 +63,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import java.math.BigDecimal
+import java.math.RoundingMode
 import com.grocerypal.core.engine.model.ListCalculationSummary
 import com.grocerypal.domain.model.ListItem
 import com.grocerypal.ui.common.EmptyStateView
@@ -71,7 +82,8 @@ fun ListDetailScreen(
     onNavigateToAddItem: (String) -> Unit,
     onNavigateToEditItem: (String, String) -> Unit,
     onNavigateToBillSplitter: (String) -> Unit = {},
-    onNavigateToChangeCalculator: (String, String) -> Unit = { _, _ -> }
+    onNavigateToChangeCalculator: (String, String) -> Unit = { _, _ -> },
+    onNavigateToPriceComparison: () -> Unit = {}
 ) {
     val shoppingList by viewModel.shoppingList.collectAsState()
     val items by viewModel.items.collectAsState()
@@ -84,6 +96,10 @@ fun ListDetailScreen(
 
     var showFinishTripDialog by remember { mutableStateOf(false) }
     var showVoiceQuickAdd by remember { mutableStateOf(false) }
+    var showOverflowMenu by remember { mutableStateOf(false) }
+    var showRenameDialog by remember { mutableStateOf(false) }
+    var renameInput by remember { mutableStateOf("") }
+    var showDeleteDialog by remember { mutableStateOf(false) }
     var tripStoreName by remember { mutableStateOf("") }
     var carryOverUnchecked by remember { mutableStateOf(true) }
 
@@ -93,6 +109,62 @@ fun ListDetailScreen(
             onAddItems = { parsedItems ->
                 viewModel.addVoiceItems(parsedItems)
                 showVoiceQuickAdd = false
+            }
+        )
+    }
+
+    if (showRenameDialog) {
+        AlertDialog(
+            onDismissRequest = { showRenameDialog = false },
+            title = { Text("Rename List") },
+            text = {
+                OutlinedTextField(
+                    value = renameInput,
+                    onValueChange = { renameInput = it },
+                    label = { Text("List Name") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        if (renameInput.isNotBlank()) {
+                            viewModel.renameList(renameInput)
+                        }
+                        showRenameDialog = false
+                    }
+                ) {
+                    Text("Save")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRenameDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
+    if (showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            title = { Text("Delete List?") },
+            text = { Text("Are you sure you want to delete '${shoppingList?.name}' and all its items? This action cannot be undone.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteDialog = false
+                        viewModel.deleteList(onDeleted = onNavigateBack)
+                    }
+                ) {
+                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteDialog = false }) {
+                    Text("Cancel")
+                }
             }
         )
     }
@@ -108,18 +180,54 @@ fun ListDetailScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Column {
+                    Column(modifier = Modifier.fillMaxWidth()) {
                         Text(
                             text = shoppingList?.name ?: "Shopping List",
                             style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                            maxLines = 1
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
-                        shoppingList?.taxSetting?.let { tax ->
-                            Text(
-                                text = "Mode: ${tax.mode.name.replace('_', ' ')} (${tax.defaultRatePercent}% tax)",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                        val budget = shoppingList?.budget
+                        val grandTotal = calculationSummary?.grandTotal
+                        if (budget != null && budget.amount > BigDecimal.ZERO) {
+                            val totalAmount = grandTotal?.amount ?: BigDecimal.ZERO
+                            val progress = (totalAmount.divide(budget.amount, 4, RoundingMode.HALF_UP).toFloat()).coerceIn(0f, 1f)
+                            val isOverBudget = totalAmount > budget.amount
+
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(end = 8.dp)
+                            ) {
+                                Text(
+                                    text = "${budget.format()} budget • ${grandTotal?.format() ?: "0.00"} spent",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (isOverBudget) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            LinearProgressIndicator(
+                                progress = { progress },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 2.dp, end = 8.dp)
+                                    .height(4.dp),
+                                color = if (isOverBudget) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                                trackColor = MaterialTheme.colorScheme.surfaceVariant
                             )
+                        } else {
+                            shoppingList?.taxSetting?.let { tax ->
+                                Text(
+                                    text = "Mode: ${tax.mode.name.replace('_', ' ')} (${tax.defaultRatePercent}% tax)",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
                         }
                     }
                 },
@@ -143,36 +251,9 @@ fun ListDetailScreen(
                         )
                     }
 
-                    IconButton(onClick = { onNavigateToBillSplitter(viewModel.listId) }) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Outlined.CallSplit,
-                            contentDescription = "Split Bill",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
 
-                    IconButton(
-                        onClick = {
-                            val grandTotal = calculationSummary?.grandTotal?.amount?.stripTrailingZeros()?.toPlainString() ?: "0.00"
-                            val currency = shoppingList?.currencyCode ?: "USD"
-                            onNavigateToChangeCalculator(grandTotal, currency)
-                        }
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Payments,
-                            contentDescription = "Change Calculator",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
 
-                    IconButton(onClick = { viewModel.toggleStoreMode() }) {
-                        Icon(
-                            imageVector = Icons.Outlined.Storefront,
-                            contentDescription = if (isStoreMode) "Exit store mode" else "Enter store mode",
-                            tint = if (isStoreMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-
+                    // Visible Action 2: Share
                     IconButton(
                         onClick = {
                             val shareText = formatListShareText(
@@ -186,7 +267,8 @@ fun ListDetailScreen(
                                 type = "text/plain"
                             }
                             context.startActivity(Intent.createChooser(sendIntent, "Share List"))
-                        }
+                        },
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Share,
@@ -195,14 +277,115 @@ fun ListDetailScreen(
                         )
                     }
 
-                    if (checkedItems.isNotEmpty()) {
-                        IconButton(onClick = { showFinishTripDialog = true }) {
-                            Icon(
-                                imageVector = Icons.Outlined.CheckCircle,
-                                contentDescription = "Finish Trip",
-                                tint = MaterialTheme.colorScheme.primary
+                    // Overflow Menu: Store mode, Finish trip, Bill splitter, Change calculator, Compare prices, Rename, Archive, Delete
+                    IconButton(
+                        onClick = { showOverflowMenu = true },
+                        modifier = Modifier.size(48.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.MoreVert,
+                            contentDescription = "More options",
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+
+                    DropdownMenu(
+                        expanded = showOverflowMenu,
+                        onDismissRequest = { showOverflowMenu = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(if (isStoreMode) "Exit Store Mode" else "Store Mode") },
+                            onClick = {
+                                showOverflowMenu = false
+                                viewModel.toggleStoreMode()
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Outlined.Storefront,
+                                    contentDescription = null,
+                                    tint = if (isStoreMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                        )
+                        if (checkedItems.isNotEmpty()) {
+                            DropdownMenuItem(
+                                text = { Text("Finish Trip") },
+                                onClick = {
+                                    showOverflowMenu = false
+                                    showFinishTripDialog = true
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Outlined.CheckCircle,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                }
                             )
                         }
+                        DropdownMenuItem(
+                            text = { Text("Split Bill") },
+                            onClick = {
+                                showOverflowMenu = false
+                                onNavigateToBillSplitter(viewModel.listId)
+                            },
+                            leadingIcon = {
+                                Icon(Icons.AutoMirrored.Outlined.CallSplit, contentDescription = null)
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Change Calculator") },
+                            onClick = {
+                                showOverflowMenu = false
+                                val grandTotal = calculationSummary?.grandTotal?.amount?.stripTrailingZeros()?.toPlainString() ?: "0.00"
+                                val currency = shoppingList?.currencyCode ?: "USD"
+                                onNavigateToChangeCalculator(grandTotal, currency)
+                            },
+                            leadingIcon = {
+                                Icon(Icons.Outlined.Payments, contentDescription = null)
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Compare Prices") },
+                            onClick = {
+                                showOverflowMenu = false
+                                onNavigateToPriceComparison()
+                            },
+                            leadingIcon = {
+                                Icon(Icons.Default.SwapHoriz, contentDescription = null)
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Rename List") },
+                            onClick = {
+                                showOverflowMenu = false
+                                renameInput = shoppingList?.name ?: ""
+                                showRenameDialog = true
+                            },
+                            leadingIcon = {
+                                Icon(Icons.Outlined.Edit, contentDescription = null)
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(if (shoppingList?.isArchived == true) "Unarchive List" else "Archive List") },
+                            onClick = {
+                                showOverflowMenu = false
+                                viewModel.toggleArchiveList()
+                            },
+                            leadingIcon = {
+                                Icon(Icons.Outlined.Archive, contentDescription = null)
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Delete List", color = MaterialTheme.colorScheme.error) },
+                            onClick = {
+                                showOverflowMenu = false
+                                showDeleteDialog = true
+                            },
+                            leadingIcon = {
+                                Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                            }
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(

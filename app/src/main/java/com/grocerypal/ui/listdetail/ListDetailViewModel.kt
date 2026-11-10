@@ -139,4 +139,30 @@ class ListDetailViewModel @Inject constructor(
             onFinished(tripId)
         }
     }
+
+    fun renameList(newName: String) {
+        val current = shoppingList.value ?: return
+        viewModelScope.launch {
+            shoppingListRepository.updateList(
+                current.copy(
+                    name = newName.trim(),
+                    updatedAt = System.currentTimeMillis()
+                )
+            )
+        }
+    }
+
+    fun toggleArchiveList() {
+        val current = shoppingList.value ?: return
+        viewModelScope.launch {
+            shoppingListRepository.setArchived(current.id, !current.isArchived)
+        }
+    }
+
+    fun deleteList(onDeleted: () -> Unit) {
+        viewModelScope.launch {
+            shoppingListRepository.deleteList(listId)
+            onDeleted()
+        }
+    }
 }

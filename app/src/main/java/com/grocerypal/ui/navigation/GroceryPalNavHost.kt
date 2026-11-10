@@ -93,6 +93,9 @@ fun GroceryPalNavHost(
                 },
                 onNavigateToChangeCalculator = { totalAmount, currencyCode ->
                     navController.navigate(Screen.ChangeCalculator.createRoute(totalAmount, currencyCode))
+                },
+                onNavigateToPriceComparison = {
+                    navController.navigate(Screen.PriceComparison.route)
                 }
             )
         }
