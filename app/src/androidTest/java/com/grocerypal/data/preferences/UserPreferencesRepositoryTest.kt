@@ -29,15 +29,19 @@ class UserPreferencesRepositoryTest {
         repository.updateDefaultCurrency("INR")
         // 3. Update round cash change to true
         repository.updateRoundCashChangeInr(true)
+        // 4. Update first launch completed to true
+        repository.setFirstLaunchCompleted(true)
 
         val prefs = repository.userPreferencesFlow.first()
         assertEquals(5, prefs.daysBeforeExpiryToNotify)
         assertEquals("INR", prefs.defaultCurrencyCode)
         assertTrue(prefs.roundCashChangeInr)
+        assertTrue(prefs.firstLaunchCompleted)
 
         // Reset to default for test isolation
         repository.updateDaysBeforeExpiry(3)
         repository.updateDefaultCurrency("USD")
         repository.updateRoundCashChangeInr(false)
+        repository.setFirstLaunchCompleted(false)
     }
 }

@@ -125,6 +125,7 @@ class BackupManagerTest {
                 throw java.io.IOException("Simulated DataStore write failure")
             }
             override suspend fun updateRoundCashChangeInr(enabled: Boolean) {}
+            override suspend fun setFirstLaunchCompleted(completed: Boolean) {}
         }
 
         val manager = BackupManager(db, failingRepo)

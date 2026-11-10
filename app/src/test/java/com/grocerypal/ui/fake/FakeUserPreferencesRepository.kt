@@ -25,4 +25,8 @@ class FakeUserPreferencesRepository(
     override suspend fun updateRoundCashChangeInr(enabled: Boolean) {
         _prefs.value = _prefs.value.copy(roundCashChangeInr = enabled)
     }
+
+    override suspend fun setFirstLaunchCompleted(completed: Boolean) {
+        _prefs.value = _prefs.value.copy(firstLaunchCompleted = completed)
+    }
 }

@@ -36,7 +36,8 @@ class UserPreferencesCrashSafetyTest {
                 UserPreferences(
                     daysBeforeExpiryToNotify = preferences[UserPreferencesRepository.PreferencesKeys.DAYS_BEFORE_EXPIRY] ?: 3,
                     defaultCurrencyCode = preferences[UserPreferencesRepository.PreferencesKeys.DEFAULT_CURRENCY] ?: "USD",
-                    roundCashChangeInr = preferences[UserPreferencesRepository.PreferencesKeys.ROUND_CASH_CHANGE_INR] ?: false
+                    roundCashChangeInr = preferences[UserPreferencesRepository.PreferencesKeys.ROUND_CASH_CHANGE_INR] ?: false,
+                    firstLaunchCompleted = preferences[UserPreferencesRepository.PreferencesKeys.FIRST_LAUNCH_COMPLETED] ?: false
                 )
             }
 
@@ -44,6 +45,7 @@ class UserPreferencesCrashSafetyTest {
         assertEquals(3, recoveredPrefs.daysBeforeExpiryToNotify)
         assertEquals("USD", recoveredPrefs.defaultCurrencyCode)
         assertFalse(recoveredPrefs.roundCashChangeInr)
+        assertFalse(recoveredPrefs.firstLaunchCompleted)
     }
 
     @Test

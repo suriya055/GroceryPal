@@ -22,7 +22,8 @@ val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "gr
 data class UserPreferences(
     val daysBeforeExpiryToNotify: Int = 3,
     val defaultCurrencyCode: String = "USD",
-    val roundCashChangeInr: Boolean = false
+    val roundCashChangeInr: Boolean = false,
+    val firstLaunchCompleted: Boolean = false
 )
 
 interface UserPreferencesRepository {
@@ -30,12 +31,14 @@ interface UserPreferencesRepository {
         val DAYS_BEFORE_EXPIRY = intPreferencesKey("days_before_expiry")
         val DEFAULT_CURRENCY = stringPreferencesKey("default_currency")
         val ROUND_CASH_CHANGE_INR = booleanPreferencesKey("round_cash_change_inr")
+        val FIRST_LAUNCH_COMPLETED = booleanPreferencesKey("first_launch_completed")
     }
 
     val userPreferencesFlow: Flow<UserPreferences>
     suspend fun updateDaysBeforeExpiry(days: Int)
     suspend fun updateDefaultCurrency(currencyCode: String)
     suspend fun updateRoundCashChangeInr(enabled: Boolean)
+    suspend fun setFirstLaunchCompleted(completed: Boolean)
 }
 
 @Singleton
@@ -55,7 +58,8 @@ class UserPreferencesRepositoryImpl @Inject constructor(
             UserPreferences(
                 daysBeforeExpiryToNotify = preferences[UserPreferencesRepository.PreferencesKeys.DAYS_BEFORE_EXPIRY] ?: 3,
                 defaultCurrencyCode = preferences[UserPreferencesRepository.PreferencesKeys.DEFAULT_CURRENCY] ?: "USD",
-                roundCashChangeInr = preferences[UserPreferencesRepository.PreferencesKeys.ROUND_CASH_CHANGE_INR] ?: false
+                roundCashChangeInr = preferences[UserPreferencesRepository.PreferencesKeys.ROUND_CASH_CHANGE_INR] ?: false,
+                firstLaunchCompleted = preferences[UserPreferencesRepository.PreferencesKeys.FIRST_LAUNCH_COMPLETED] ?: false
             )
         }
 
@@ -75,6 +79,12 @@ class UserPreferencesRepositoryImpl @Inject constructor(
     override suspend fun updateRoundCashChangeInr(enabled: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[UserPreferencesRepository.PreferencesKeys.ROUND_CASH_CHANGE_INR] = enabled
+        }
+    }
+
+    override suspend fun setFirstLaunchCompleted(completed: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[UserPreferencesRepository.PreferencesKeys.FIRST_LAUNCH_COMPLETED] = completed
         }
     }
 }
