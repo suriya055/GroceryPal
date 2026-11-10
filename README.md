@@ -202,5 +202,13 @@ Product barcodes captured via CameraX / ML Kit or manually entered are stored in
   - `WaitTime: 5,318 ms`
 - **In-App Splash Duration**: 800 ms minimum (`delay(800L)` to eliminate visual flicker), immediately skippable via tap, preserved across configuration changes via `rememberSaveable` so it is not re-triggered upon device rotation.
 - **Handoff Architecture**: System splash (`Theme.App.Starting`) uses background `#FFF5FAF4` (matching in-app splash top-center color) and a dedicated `@drawable/ic_splash_mascot` (576x576 RGBA canvas with crisp 192dp safe-circle mascot), eliminating both background color flash and icon scaling jumps.
+- **Source Asset Resolution & Upstream Request Note**:
+  - The current source splash asset (`in_app_splash.webp`) is 572x1024 px.
+  - Per project requirements, no artificial blurring or fake AI/bicubic upscaling has been applied to this asset.
+  - **Action Item for Design Team**: Please provide an official **1440x2560** high-resolution PNG/WebP export of the splash screen artwork for production QHD+ rendering.
+- **Splash Screen Multi-Window Verification Captures**:
+  - `docs/screenshots/splash_9_18.png`: 720x1440 (9:18 standard mobile). `ContentScale.Crop` fills display with 10.74% side margins protecting title and tagline.
+  - `docs/screenshots/splash_tablet_3_4.png`: 1080x1440 (3:4 tablet). `ContentScale.Fit` centers artwork; sampled vertical gradient (#F5FAF4 to #DAF8E7) fills side pillars seamlessly without vertical clipping.
+  - `docs/screenshots/splash_tall_9_20.png`: 720x1600 (9:20 tall mobile). `ContentScale.Crop` fills display with 6.38% side margins protecting title text.
 
 
