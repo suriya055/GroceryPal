@@ -211,4 +211,23 @@ Product barcodes captured via CameraX / ML Kit or manually entered are stored in
   - `docs/screenshots/splash_tablet_3_4.png`: 1080x1440 (3:4 tablet). `ContentScale.Fit` centers artwork; sampled vertical gradient (#F5FAF4 to #DAF8E7) fills side pillars seamlessly without vertical clipping.
   - `docs/screenshots/splash_tall_9_20.png`: 720x1600 (9:20 tall mobile). `ContentScale.Crop` fills display with 6.38% side margins protecting title text.
 
+---
+
+## 11. Navigation Route Mapping & Action Accessibility
+
+Following the top app bar header simplification (Home top bar capped to Logo, Title, and Search), every secondary and utility action previously accessible via Home is mapped to standard bottom navigation and the dedicated `More` destination:
+
+| Action / Destination | Prior Location (Home Header) | Current Verified Location |
+|----------------------|------------------------------|---------------------------|
+| **Settings & Preferences** | Gear icon | `More` tab -> `Settings & Preferences` |
+| **Backup and Export** | 3-dot overflow menu | `More` tab -> `Backup & Export` |
+| **Compare Product Prices** | 3-dot overflow menu | `More` tab -> `Compare Product Prices` & List Detail overflow |
+| **Change Calculator** | Standalone tool | `More` tab -> `Change Calculator` & List Detail overflow |
+| **About GroceryPal** | Sub-navigation | `More` tab -> `About GroceryPal` |
+| **Privacy Statement** | Sub-navigation | `More` tab -> `Privacy Statement` |
+| **Pantry & Inventory** | 3-dot overflow menu | Bottom Navigation Bar -> `Pantry` tab |
+| **Recipes & Meal Plans** | 3-dot overflow menu | Bottom Navigation Bar -> `Meals` tab |
+| **Spending Insights** | 3-dot overflow menu | Bottom Navigation Bar -> `Insights` tab |
+
+
 
