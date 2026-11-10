@@ -70,8 +70,9 @@ android {
     }
 
     lint {
-        checkReleaseBuilds = false
-        abortOnError = false
+        abortOnError = true
+        checkReleaseBuilds = true
+        ignoreWarnings = true
     }
 
     sourceSets {
