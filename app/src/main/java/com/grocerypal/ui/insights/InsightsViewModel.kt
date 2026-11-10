@@ -2,7 +2,6 @@ package com.grocerypal.ui.insights
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.grocerypal.data.local.dao.ShoppingTripDao
 import com.grocerypal.domain.model.CategorySpend
 import com.grocerypal.domain.model.ItemPriceHistoryPoint
 import com.grocerypal.domain.model.MonthlySpend
@@ -22,8 +21,7 @@ import javax.inject.Inject
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class InsightsViewModel @Inject constructor(
-    private val repository: ShoppingTripRepository,
-    private val shoppingTripDao: ShoppingTripDao
+    private val repository: ShoppingTripRepository
 ) : ViewModel() {
 
     val monthlySpending: StateFlow<List<MonthlySpend>> = repository.getMonthlySpending()
