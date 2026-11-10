@@ -7,6 +7,23 @@ import org.junit.Test
 
 class ExpirySelectionHelperTest {
 
+    /**
+     * Comprehensive test verifying pantry items selected for notification across horizons 0, 1, 2, 3, and 5 days.
+     *
+     * Selection formula:
+     *   cutoffEpochMs = currentEpochMs + (daysBeforeExpiry * 86_400_000L)
+     *   item matches iff: item.expiryDateEpochMs != null && item.expiryDateEpochMs <= cutoffEpochMs
+     *
+     * Test Case Setup:
+     * - Already Expired: "Expired Milk" (baseNow - 1 day) -> included in ALL horizons (0, 1, 2, 3, 5).
+     * - Expiring Today: "Salmon Fillet" (baseNow) -> included in ALL horizons (0, 1, 2, 3, 5).
+     * - Expiring Tomorrow: "Fresh Bread" (baseNow + 1 day) -> included in horizons 1, 2, 3, 5; excluded from 0.
+     * - Expiring in 2 Days: "Ripe Avocado" (baseNow + 2 days) -> included in horizons 2, 3, 5; excluded from 0, 1.
+     * - Expiring in 3 Days: "Greek Yogurt" (baseNow + 3 days) -> included in horizons 3, 5; excluded from 0, 1, 2.
+     * - Expiring in 5 Days: "Cheddar Cheese" (baseNow + 5 days) -> included in horizon 5; excluded from 0, 1, 2, 3.
+     * - Expiring in 7 Days: "Eggs Dozen" (baseNow + 7 days) -> excluded from all tested horizons (0, 1, 2, 3, 5).
+     * - No Expiry Date: "Canned Black Beans" (null) -> always excluded.
+     */
     @Test
     fun testSelectExpiringItemsCoversHorizons0_1_2_3_5Days() {
         // Base now timestamp
