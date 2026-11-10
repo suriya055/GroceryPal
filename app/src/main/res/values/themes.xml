@@ -8,10 +8,10 @@
 
     <!-- Starting theme for Android 12+ and backported splash screen -->
     <style name="Theme.App.Starting" parent="Theme.SplashScreen">
-        <!-- Brand background color for system splash -->
+        <!-- Brand background color for system splash: matches in-app splash starting color -->
         <item name="windowSplashScreenBackground">@color/splash_background</item>
-        <!-- Icon to show in the center of splash screen -->
-        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <!-- Dedicated mascot icon sized for the 192dp safe circle -->
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_mascot</item>
         <!-- Post splash screen theme -->
         <item name="postSplashScreenTheme">@style/Theme.GroceryPal</item>
     </style>
