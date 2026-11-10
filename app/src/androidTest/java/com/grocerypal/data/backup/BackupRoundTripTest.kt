@@ -242,4 +242,50 @@ class BackupRoundTripTest {
         assertTrue(csv.contains("Costco"))
         assertTrue(csv.contains("Avocados"))
     }
+
+    @Test
+    fun testExportToCsv_ExactHeaderRow_And_DataRow_WithCommaAndQuote() = runTest {
+        val tripEpochMs = 1762770600000L
+        val trip = ShoppingTripEntity(
+            id = "trip-csv-test",
+            originalListId = null,
+            listName = "Weekly, \"Healthy\" Organic",
+            storeName = "Trader Joe's, \"Uptown\"",
+            tripDateEpochMs = tripEpochMs,
+            subtotalMinorUnits = 998L,
+            discountMinorUnits = 0L,
+            taxMinorUnits = 0L,
+            grandTotalMinorUnits = 998L,
+            currencyCode = "USD",
+            itemCount = 1,
+            priceMissingCount = 0,
+            createdAt = tripEpochMs
+        )
+        val tripItem = TripItemEntity(
+            id = "ti-csv-test",
+            tripId = "trip-csv-test",
+            itemId = "item-csv-test",
+            name = "Apples, \"Honeycrisp\" Organic",
+            quantity = "2.5",
+            quantityUnit = "KILOGRAM",
+            pricePerUnitMinorUnits = 399L,
+            pricingUnit = "KILOGRAM",
+            lineTotalMinorUnits = 998L,
+            categoryId = "c_produce",
+            categoryName = "Produce, Fresh"
+        )
+        db.shoppingTripDao().insertTrip(trip)
+        db.shoppingTripDao().insertTripItems(listOf(tripItem))
+
+        val csv = backupManager.exportToCsv()
+        val lines = csv.trim().lines()
+        assertEquals(2, lines.size)
+        // 1. Exact Header Row
+        assertEquals("Trip Date,Store Name,List Name,Item Name,Category,Quantity,Unit,Unit Price,Pricing Unit,Line Total,Currency", lines[0])
+
+        // 2. Exact Data Row with escaping
+        val expectedDate = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date(tripEpochMs))
+        val expectedDataRow = "\"$expectedDate\",\"Trader Joe's, \"\"Uptown\"\"\",\"Weekly, \"\"Healthy\"\" Organic\",\"Apples, \"\"Honeycrisp\"\" Organic\",\"Produce, Fresh\",2.5,KILOGRAM,3.99,KILOGRAM,9.98,USD"
+        assertEquals(expectedDataRow, lines[1])
+    }
 }
