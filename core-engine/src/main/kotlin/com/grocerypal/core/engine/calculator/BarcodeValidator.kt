@@ -19,11 +19,24 @@ data class BarcodeValidationResult(
 /**
  * Pure Kotlin validator for standard retail product barcodes.
  *
- * Implements deterministic GS1 / ISO check digit algorithms:
- * - EAN-13 (13 digits): Modulo-10 weight 1/3 algorithm.
- * - UPC-A (12 digits): Modulo-10 weight 3/1 algorithm.
- * - EAN-8 (8 digits): Modulo-10 weight 3/1 algorithm.
- * - Code-128: Alphanumeric barcode validation.
+ * Symbology Validation Specifications:
+ * 1. EAN-13 (13 digits):
+ *    - Validates strictly 13 numeric decimal digits.
+ *    - Validates 13th digit against the GS1 Modulo-10 check digit algorithm
+ *      (digits 1..12 weighted with alternating 1 and 3 multipliers).
+ * 2. UPC-A (12 digits):
+ *    - Validates strictly 12 numeric decimal digits.
+ *    - Validates 12th digit against the GS1 Modulo-10 check digit algorithm
+ *      (digits 1..11 weighted with alternating 3 and 1 multipliers).
+ * 3. EAN-8 (8 digits):
+ *    - Validates strictly 8 numeric decimal digits.
+ *    - Validates 8th digit against the GS1 Modulo-10 check digit algorithm
+ *      (digits 1..7 weighted with alternating 3 and 1 multipliers).
+ * 4. Code-128:
+ *    - Validates alphanumeric payload length (1..80 characters) and printable ASCII range (ASCII 32 to 126).
+ *    - NOTE: Code-128 internal modulo-103 check characters are validated optically by the barcode scanner
+ *      hardware / decoding engine (such as Google ML Kit) and are stripped from the decoded payload string.
+ *      Therefore, this payload validator does NOT calculate or validate a check digit for Code-128.
  */
 object BarcodeValidator {
 
@@ -77,7 +90,8 @@ object BarcodeValidator {
             }
         }
 
-        // Code 128 or other alphanumeric barcode
+        // Code-128 alphanumeric payload: Validates 1..80 printable ASCII characters.
+        // Internal modulo-103 check character is verified by ML Kit at scan time and omitted from payload.
         if (trimmed.length in 1..80 && trimmed.all { it.code in 32..126 }) {
             return BarcodeValidationResult(
                 isValid = true,
