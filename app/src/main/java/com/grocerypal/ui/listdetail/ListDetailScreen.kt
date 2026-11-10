@@ -241,20 +241,7 @@ fun ListDetailScreen(
                     }
                 },
                 actions = {
-                    IconButton(
-                        onClick = { showVoiceQuickAdd = true },
-                        modifier = Modifier.size(48.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Mic,
-                            contentDescription = "Voice quick-add items",
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-
-
-
-                    // Visible Action 2: Share
+                    // Visible Action: Share
                     IconButton(
                         onClick = {
                             val shareText = formatListShareText(
