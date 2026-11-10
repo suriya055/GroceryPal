@@ -165,6 +165,7 @@ Backup files exported by GroceryPal are **plain, unencrypted JSON text files**. 
 ## 8. Barcode Storage Architecture & Limitations
 Product barcodes captured via CameraX / ML Kit or manually entered are stored inside the `notes` column of `ListItemEntity` with the prefix `"Barcode: <code>"`.
 
+- **Verification Status: Built, untested**: Camera preview and ML Kit analyzer pipeline are implemented in `BarcodeScannerDialog.kt`. However, real camera barcode decoding with a physical or on-screen barcode decoded and proven via logcat remains **Built, untested** (no automated robot arm or physical test harness was present to hold barcodes before the hardware lens). Manual barcode entry fallback and note-based association are verified.
 - **Zero Schema Mutation**: By storing in `notes`, the Room database schema remains at version 4, ensuring full stability and backwards compatibility across updates.
 - **Architectural Limitations**:
   1. **Substring Match Risk**: Local lookup utilizes `notes LIKE '%' || :code || '%'`. If a note contains coincident numbers, a partial match could occur.

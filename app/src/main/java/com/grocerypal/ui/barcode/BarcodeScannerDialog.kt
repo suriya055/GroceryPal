@@ -68,6 +68,10 @@ import java.util.concurrent.Executors
  * Validates check digits via deterministic [BarcodeValidator].
  * Handles camera permission denial gracefully with manual entry option.
  * Prefills code only - never invents product prices or connects to third-party servers.
+ *
+ * VERIFICATION STATUS: Built, untested on physical camera feed (camera decoding of live optical
+ * barcodes is unverified without automated optical test fixtures). Manual barcode entry and
+ * check-digit validation are fully tested and verified.
  */
 @Composable
 fun BarcodeScannerDialog(
