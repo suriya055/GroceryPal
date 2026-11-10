@@ -3,6 +3,7 @@ package com.grocerypal.ui.addedititem
 import androidx.lifecycle.SavedStateHandle
 import com.grocerypal.core.engine.model.Money
 import com.grocerypal.core.engine.model.UnitOfMeasure
+import com.grocerypal.domain.model.ListItem
 import com.grocerypal.domain.model.ShoppingList
 import com.grocerypal.ui.MainDispatcherRule
 import com.grocerypal.ui.fake.FakeListItemRepository
@@ -96,5 +97,52 @@ class AddEditItemViewModelTest {
         assertEquals("Almond Milk", items[0].name)
         assertEquals(BigDecimal("2"), items[0].quantity)
         assertEquals(Money.of("3.25"), items[0].pricePerUnit)
+    }
+
+    @Test
+    fun testEditExistingItem_PreservesIsCheckedAndSortOrder() = runTest {
+        val existingItem = ListItem(
+            id = "item-preserve-1",
+            listId = testListId,
+            name = "Organic Whole Milk",
+            quantity = BigDecimal("1"),
+            quantityUnit = UnitOfMeasure.LITER,
+            pricePerUnit = Money.of("4.50"),
+            pricingUnit = UnitOfMeasure.LITER,
+            categoryId = "cat_dairy",
+            categoryName = "Dairy",
+            notes = "Cold section",
+            isChecked = true,
+            sortOrder = 7,
+            createdAt = 123456L
+        )
+        listItemRepo.saveItem(existingItem)
+
+        // Instantiate ViewModel targeting this existing item
+        val editViewModel = AddEditItemViewModel(
+            savedStateHandle = SavedStateHandle(mapOf("listId" to testListId, "itemId" to "item-preserve-1")),
+            listItemRepository = listItemRepo,
+            shoppingListRepository = shoppingListRepo
+        )
+
+        // Modify only name and quantity
+        editViewModel.name.value = "Organic Whole Milk (2-Pack)"
+        editViewModel.quantity.value = "2"
+
+        var completed = false
+        editViewModel.saveItem(onComplete = { completed = true })
+        assertTrue(completed)
+
+        val updatedItems = listItemRepo.getItemsForList(testListId).first()
+        assertEquals(1, updatedItems.size)
+        val saved = updatedItems[0]
+        assertEquals("item-preserve-1", saved.id)
+        assertEquals("Organic Whole Milk (2-Pack)", saved.name)
+        assertEquals(BigDecimal("2"), saved.quantity)
+        assertEquals("Dairy", saved.categoryName)
+        // Hand-computed expected values: isChecked and sortOrder must be preserved!
+        assertTrue("isChecked must remain true after edit", saved.isChecked)
+        assertEquals("sortOrder must remain 7 after edit", 7, saved.sortOrder)
+        assertEquals("createdAt must remain preserved", 123456L, saved.createdAt)
     }
 }

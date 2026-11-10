@@ -74,6 +74,7 @@ class AddEditItemViewModel @Inject constructor(
     val isSaved: StateFlow<Boolean> = _isSaved.asStateFlow()
 
     private val _currentList = MutableStateFlow<ShoppingList?>(null)
+    private var existingItem: ListItem? = null
 
     val autocompleteNames: StateFlow<List<String>> = listItemRepository.getAutocompleteItemNames()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -88,6 +89,7 @@ class AddEditItemViewModel @Inject constructor(
             if (itemId != null) {
                 val existing = listItemRepository.getItemById(itemId)
                 if (existing != null) {
+                    existingItem = existing
                     name.value = existing.name
                     quantity.value = existing.quantity.stripTrailingZeros().toPlainString()
                     quantityUnit.value = existing.quantityUnit
@@ -318,8 +320,11 @@ class AddEditItemViewModel @Inject constructor(
             categoryId = selectedCategoryId.value,
             categoryName = selectedCategoryName.value,
             notes = notes.value.trim(),
-            isChecked = false,
-            discount = discount
+            isChecked = existingItem?.isChecked ?: false,
+            discount = discount,
+            taxRateOverride = existingItem?.taxRateOverride,
+            sortOrder = existingItem?.sortOrder ?: 0,
+            createdAt = existingItem?.createdAt ?: System.currentTimeMillis()
         )
 
         viewModelScope.launch {
