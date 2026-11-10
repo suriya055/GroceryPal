@@ -94,7 +94,7 @@ fun HomeScreen(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Image(
-                                painter = painterResource(id = R.mipmap.ic_launcher_foreground),
+                                painter = painterResource(id = R.drawable.app_logo),
                                 contentDescription = "GroceryPal Logo",
                                 modifier = Modifier.size(36.dp)
                             )
