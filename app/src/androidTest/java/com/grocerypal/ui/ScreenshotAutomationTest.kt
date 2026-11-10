@@ -19,10 +19,12 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import com.grocerypal.test.ScreenshotTest
 import java.io.File
 import java.io.FileOutputStream
 
 @RunWith(AndroidJUnit4::class)
+@ScreenshotTest
 class ScreenshotAutomationTest {
 
     @get:Rule
@@ -231,6 +233,48 @@ class ScreenshotAutomationTest {
 
         // Restore rotation
         runShell("settings put system user_rotation 0")
+        composeTestRule.waitForIdle()
+    }
+
+    @Test
+    fun captureOverflowMenuAtFont200AndDarkMode() {
+        // Set up 200% font scale and dark mode
+        runShell("settings put system font_scale 2.0")
+        runShell("cmd uimode night yes")
+        composeTestRule.waitForIdle()
+        Thread.sleep(1000)
+
+        val listName = "Weekly Groceries"
+        try {
+            composeTestRule.onNodeWithText(listName).performClick()
+        } catch (_: Throwable) {
+            val newListNode = try {
+                composeTestRule.onNodeWithContentDescription("New List").assertExists()
+                composeTestRule.onNodeWithContentDescription("New List")
+            } catch (_: Throwable) {
+                composeTestRule.onNodeWithText("New List")
+            }
+            newListNode.performClick()
+            composeTestRule.waitForIdle()
+            val textFields = composeTestRule.onAllNodes(hasSetTextAction())
+            textFields[0].performTextInput(listName)
+            composeTestRule.onNodeWithText("Create").performClick()
+            composeTestRule.waitForIdle()
+            composeTestRule.onNodeWithText(listName).performClick()
+        }
+        composeTestRule.waitForIdle()
+
+        // Open overflow menu
+        composeTestRule.onNodeWithContentDescription("More options").performClick()
+        composeTestRule.waitForIdle()
+        Thread.sleep(1000)
+
+        // Capture screenshot
+        takeDeviceScreenshot("overflow_font200_dark.png")
+
+        // Reset settings
+        runShell("settings put system font_scale 1.0")
+        runShell("cmd uimode night no")
         composeTestRule.waitForIdle()
     }
 }
