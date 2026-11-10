@@ -192,4 +192,15 @@ Product barcodes captured via CameraX / ML Kit or manually entered are stored in
 5. **Local On-Device Storage**: All shopping lists, item prices, trip histories, pantry stocks, recipes, and preferences are stored exclusively on the device in a sandboxed SQLite database (`grocerypal.db`) managed by Android Room.
 6. **Local Export & Backup**: Backup files (plain JSON) and spending reports (CSV) are written only when the user explicitly triggers an export via Android's system document picker (`ACTION_CREATE_DOCUMENT`).
 
+---
+
+## 10. Startup Performance & Splash Screen Architecture
+
+- **Cold-Start Time (Measured via `adb shell am start -W -n com.grocerypal/.MainActivity` on Redmi 7A, Android 14)**:
+  - `LaunchState: COLD`
+  - `TotalTime: 5,305 ms` (5.3s on Snapdragon 439 debug build)
+  - `WaitTime: 5,318 ms`
+- **In-App Splash Duration**: 800 ms minimum (`delay(800L)` to eliminate visual flicker), immediately skippable via tap, preserved across configuration changes via `rememberSaveable` so it is not re-triggered upon device rotation.
+- **Handoff Architecture**: System splash (`Theme.App.Starting`) uses background `#FFF5FAF4` (matching in-app splash top-center color) and a dedicated `@drawable/ic_splash_mascot` (576x576 RGBA canvas with crisp 192dp safe-circle mascot), eliminating both background color flash and icon scaling jumps.
+
 
