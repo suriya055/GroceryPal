@@ -42,7 +42,9 @@ class ScreenshotAutomationTest {
 
     private fun runShell(cmd: String) {
         try {
-            uiAutomation.executeShellCommand(cmd).close()
+            val pfd = uiAutomation.executeShellCommand(cmd)
+            java.io.FileInputStream(pfd.fileDescriptor).use { it.readBytes() }
+            pfd.close()
         } catch (_: Exception) {}
     }
 
@@ -242,12 +244,11 @@ class ScreenshotAutomationTest {
         runShell("settings put system font_scale 2.0")
         runShell("cmd uimode night yes")
         composeTestRule.waitForIdle()
-        Thread.sleep(1000)
+        Thread.sleep(1200)
 
         val listName = "Weekly Groceries"
-        try {
-            composeTestRule.onNodeWithText(listName).performClick()
-        } catch (_: Throwable) {
+        val existingListNodes = composeTestRule.onAllNodesWithText(listName).fetchSemanticsNodes()
+        if (existingListNodes.isEmpty()) {
             val newListNode = try {
                 composeTestRule.onNodeWithContentDescription("New List").assertExists()
                 composeTestRule.onNodeWithContentDescription("New List")
@@ -260,14 +261,16 @@ class ScreenshotAutomationTest {
             textFields[0].performTextInput(listName)
             composeTestRule.onNodeWithText("Create").performClick()
             composeTestRule.waitForIdle()
-            composeTestRule.onNodeWithText(listName).performClick()
         }
+
+        composeTestRule.onNodeWithText(listName).performClick()
         composeTestRule.waitForIdle()
+        Thread.sleep(800)
 
         // Open overflow menu
         composeTestRule.onNodeWithContentDescription("More options").performClick()
         composeTestRule.waitForIdle()
-        Thread.sleep(1000)
+        Thread.sleep(1200)
 
         // Capture screenshot
         takeDeviceScreenshot("overflow_font200_dark.png")
