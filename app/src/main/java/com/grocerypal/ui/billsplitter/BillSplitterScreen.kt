@@ -171,7 +171,7 @@ fun BillSplitterScreen(
                                         onClick = { viewModel.setPeopleCount(equalCount - 1) },
                                         enabled = equalCount > 1,
                                         modifier = Modifier
-                                            .size(40.dp)
+                                            .size(48.dp)
                                             .background(
                                                 color = MaterialTheme.colorScheme.surfaceVariant,
                                                 shape = CircleShape
@@ -188,7 +188,7 @@ fun BillSplitterScreen(
                                     IconButton(
                                         onClick = { viewModel.setPeopleCount(equalCount + 1) },
                                         modifier = Modifier
-                                            .size(40.dp)
+                                            .size(48.dp)
                                             .background(
                                                 color = MaterialTheme.colorScheme.primary,
                                                 shape = CircleShape
