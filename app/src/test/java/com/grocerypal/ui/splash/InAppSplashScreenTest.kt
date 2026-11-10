@@ -1,5 +1,6 @@
 package com.grocerypal.ui.splash
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -65,5 +66,11 @@ class InAppSplashScreenTest {
         // Ultra-narrow window: e.g. 400 x 1024 (AR = 0.39 < 0.425)
         val scale = determineSplashContentScale(400f, 1024f)
         assertEquals(ContentScale.Fit, scale)
+    }
+
+    @Test
+    fun testSplashGradientColorsMatchAsset() {
+        assertEquals(Color(0xFFF3FDF5), SplashGradientTop)
+        assertEquals(Color(0xFFC4EFD3), SplashGradientBottom)
     }
 }
