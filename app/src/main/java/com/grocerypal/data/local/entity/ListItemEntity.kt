@@ -31,6 +31,14 @@ data class ListItemEntity(
     val pricingUnit: String,
     val categoryId: String,
     val categoryName: String,
+    /**
+     * Optional user notes for this item.
+     * Note on Barcode Storage: Scanned product barcodes are stored here as "Barcode: <code>".
+     * Storing in notes avoids schema mutation, but has known limits:
+     * 1. Substring collision risk with short note text in LIKE queries.
+     * 2. Full table scan (unindexed column).
+     * 3. Fragile if user manually clears the notes field.
+     */
     val notes: String = "",
     val isChecked: Boolean = false,
     val discountType: String = "NONE",

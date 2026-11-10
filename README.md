@@ -157,3 +157,15 @@ GroceryPal is a privacy-first, offline financial and inventory management tool. 
 **Security Notice on Backups**:
 Backup files exported by GroceryPal are **plain, unencrypted JSON text files**. They contain your lists, pantry inventory, recipes, trip history, and user settings in standard readable JSON without encryption. Users are advised to store and transfer exported backup files securely.
 
+---
+
+## 8. Barcode Storage Architecture & Limitations
+Product barcodes captured via CameraX / ML Kit or manually entered are stored inside the `notes` column of `ListItemEntity` with the prefix `"Barcode: <code>"`.
+
+- **Zero Schema Mutation**: By storing in `notes`, the Room database schema remains at version 4, ensuring full stability and backwards compatibility across updates.
+- **Architectural Limitations**:
+  1. **Substring Match Risk**: Local lookup utilizes `notes LIKE '%' || :code || '%'`. If a note contains coincident numbers, a partial match could occur.
+  2. **Unindexed Table Scan**: Because `notes` is an unindexed free-form text column, barcode lookups perform a full table scan rather than an indexed lookup.
+  3. **Note Deletion Fragility**: If a user clears the notes text field, the barcode association for that item is removed.
+
+

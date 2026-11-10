@@ -55,6 +55,11 @@ interface ListItemDao {
     )
     suspend fun getLatestPriceForItemName(name: String): Long?
 
+    /**
+     * Finds previous item name associated with a scanned barcode.
+     * Barcode is stored inside the `notes` column formatted as "Barcode: <code>".
+     * Known limits: Unindexed substring query; potential collision if notes contain coincident digits.
+     */
     @Query(
         """
         SELECT name FROM list_items 
