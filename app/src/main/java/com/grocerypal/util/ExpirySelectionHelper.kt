@@ -1,21 +1,36 @@
 package com.grocerypal.util
 
 import com.grocerypal.data.local.entity.PantryItemEntity
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 
 object ExpirySelectionHelper {
 
     /**
-     * Pure selection logic: filters items that have an expiry timestamp on or before
-     * [currentEpochMs] + (daysBeforeExpiry * 86,400,000 ms), sorted by expiry ascending.
+     * Pure selection logic: filters pantry items that have an expiry calendar date on or before
+     * [currentEpochMs] calendar date + [daysBeforeExpiry] days, in the specified [zoneId].
+     *
+     * Compares calendar dates (java.time.LocalDate) in the user's time zone rather than raw 24-hour
+     * millisecond blocks. Items are sorted by expiry timestamp ascending.
      */
     fun selectExpiringItems(
         items: List<PantryItemEntity>,
         currentEpochMs: Long,
-        daysBeforeExpiry: Int
+        daysBeforeExpiry: Int,
+        zoneId: ZoneId = ZoneId.systemDefault()
     ): List<PantryItemEntity> {
-        val thresholdMs = currentEpochMs + (daysBeforeExpiry.toLong() * 86_400_000L)
+        val today = Instant.ofEpochMilli(currentEpochMs).atZone(zoneId).toLocalDate()
+        val horizonThresholdDate = today.plusDays(daysBeforeExpiry.toLong())
+
         return items.filter { item ->
-            item.expiryDateEpochMs != null && item.expiryDateEpochMs <= thresholdMs
+            val expiryMs = item.expiryDateEpochMs
+            if (expiryMs != null) {
+                val itemExpiryDate = Instant.ofEpochMilli(expiryMs).atZone(zoneId).toLocalDate()
+                !itemExpiryDate.isAfter(horizonThresholdDate)
+            } else {
+                false
+            }
         }.sortedBy { it.expiryDateEpochMs ?: Long.MAX_VALUE }
     }
 }
