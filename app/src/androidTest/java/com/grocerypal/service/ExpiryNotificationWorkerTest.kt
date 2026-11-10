@@ -73,4 +73,24 @@ class ExpiryNotificationWorkerTest {
         assertEquals("Milk", selected5[0].name)
         assertEquals("Cheese", selected5[1].name)
     }
+
+    @Test
+    fun testSchedulePeriodicCheckEnqueuesSingleUniqueWorkWithoutDuplicates() {
+        val workManager = androidx.work.WorkManager.getInstance(context)
+
+        // Trigger schedulePeriodicCheck multiple times as happens on multiple app launches
+        ExpiryNotificationWorker.schedulePeriodicCheck(context)
+        ExpiryNotificationWorker.schedulePeriodicCheck(context)
+        ExpiryNotificationWorker.schedulePeriodicCheck(context)
+
+        val workInfos = workManager.getWorkInfosForUniqueWork(ExpiryNotificationWorker.WORK_NAME).get()
+        assertEquals("Exactly one unique periodic work item must be enqueued", 1, workInfos.size)
+        val workInfo = workInfos[0]
+        assertTrue(
+            "Periodic work must be in active state (ENQUEUED, RUNNING, or BLOCKED)",
+            workInfo.state == androidx.work.WorkInfo.State.ENQUEUED ||
+                workInfo.state == androidx.work.WorkInfo.State.RUNNING ||
+                workInfo.state == androidx.work.WorkInfo.State.BLOCKED
+        )
+    }
 }

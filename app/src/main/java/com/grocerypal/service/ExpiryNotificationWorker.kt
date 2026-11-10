@@ -100,8 +100,8 @@ class ExpiryNotificationWorker(
     }
 
     companion object {
-        private const val WORK_NAME = "grocerypal_pantry_expiry_check"
-        private const val NOTIFICATION_ID = 1001
+        const val WORK_NAME = "grocerypal_pantry_expiry_check"
+        const val NOTIFICATION_ID = 1001
 
         fun schedulePeriodicCheck(context: Context) {
             val constraints = Constraints.Builder()
