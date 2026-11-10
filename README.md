@@ -171,4 +171,18 @@ Product barcodes captured via CameraX / ML Kit or manually entered are stored in
   2. **Unindexed Table Scan**: Because `notes` is an unindexed free-form text column, barcode lookups perform a full table scan rather than an indexed lookup.
   3. **Note Deletion Fragility**: If a user clears the notes text field, the barcode association for that item is removed.
 
+---
+
+## 9. Plain-Language Privacy Statement
+
+**GroceryPal is built on a strict zero-data-collection, offline-first privacy model:**
+
+1. **No Internet Permission**: The app does not request or hold `android.permission.INTERNET`. It cannot connect to the internet, upload telemetric data, or make background HTTP requests.
+2. **Zero Third-Party Trackers**: No analytics SDKs, crash trackers, ad frameworks, or fingerprinting libraries are included in the source code or binary dependencies.
+3. **Local On-Device Storage**: All shopping lists, item prices, trip histories, pantry stocks, recipes, and preferences are stored exclusively on the device in a sandboxed SQLite database (`grocerypal.db`) managed by Android Room.
+4. **Camera & Microphone Isolation**:
+   - **Camera (`CAMERA`)**: Used exclusively to read 1D/2D barcodes using Google ML Kit's on-device vision model. No photos or video frames are ever written to disk or transmitted off-device.
+   - **Microphone (`RECORD_AUDIO`)**: Used exclusively when the user activates the speech recognizer in Voice Quick-Add. Audio streams directly to Android's local speech service and is never recorded or saved.
+5. **Local Export & Backup**: Backup files (plain JSON) and spending reports (CSV) are written only when the user explicitly triggers an export via Android's system document picker (`ACTION_CREATE_DOCUMENT`).
+
 
