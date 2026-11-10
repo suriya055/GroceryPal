@@ -13,6 +13,8 @@ import com.grocerypal.data.local.entity.RecipeIngredientEntity
 import com.grocerypal.data.local.entity.ShoppingListEntity
 import com.grocerypal.data.local.entity.ShoppingTripEntity
 import com.grocerypal.data.local.entity.TripItemEntity
+import com.grocerypal.data.preferences.UserPreferencesRepository
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -28,6 +30,7 @@ class BackupRoundTripTest {
 
     private lateinit var db: GroceryPalDatabase
     private lateinit var backupManager: BackupManager
+    private lateinit var preferencesRepository: UserPreferencesRepository
 
     @Before
     fun setUp() {
@@ -35,11 +38,15 @@ class BackupRoundTripTest {
         db = Room.inMemoryDatabaseBuilder(context, GroceryPalDatabase::class.java)
             .allowMainThreadQueries()
             .build()
-        backupManager = BackupManager(db)
+        preferencesRepository = UserPreferencesRepository(context)
+        backupManager = BackupManager(db, preferencesRepository)
     }
 
     @After
-    fun tearDown() {
+    fun tearDown() = runTest {
+        preferencesRepository.updateDaysBeforeExpiry(3)
+        preferencesRepository.updateDefaultCurrency("USD")
+        preferencesRepository.updateRoundCashChangeInr(false)
         db.close()
     }
 
@@ -328,6 +335,15 @@ class BackupRoundTripTest {
         assertEquals(1, db.shoppingListDao().getAllListsSync().size)
         assertEquals(1, db.listItemDao().getItemsForListSync("list-safe-1").size)
 
+        // Seed initial user settings
+        preferencesRepository.updateDaysBeforeExpiry(2)
+        preferencesRepository.updateDefaultCurrency("EUR")
+        preferencesRepository.updateRoundCashChangeInr(true)
+        val initialPrefs = preferencesRepository.userPreferencesFlow.first()
+        assertEquals(2, initialPrefs.daysBeforeExpiryToNotify)
+        assertEquals("EUR", initialPrefs.defaultCurrencyCode)
+        assertTrue(initialPrefs.roundCashChangeInr)
+
         // 2. Construct a corrupted/fault-injecting payload:
         // Its shoppingLists has a new list "Incoming Uncommitted List",
         // but pantryItems throws an exception when iterated over mid-import!
@@ -362,7 +378,11 @@ class BackupRoundTripTest {
             mealPlanEntries = emptyList(),
             shoppingTrips = emptyList(),
             tripItems = emptyList(),
-            userPreferences = UserPreferencesBackup(daysBeforeExpiryToNotify = 10)
+            userPreferences = UserPreferencesBackup(
+                daysBeforeExpiryToNotify = 10,
+                defaultCurrencyCode = "GBP",
+                roundCashChangeInr = false
+            )
         )
 
         // 3. Attempt restore and verify it throws the exception
@@ -385,5 +405,11 @@ class BackupRoundTripTest {
         assertEquals("Existing items must remain intact after aborted transaction", 1, itemsAfterRollback.size)
         assertEquals("item-safe-1", itemsAfterRollback[0].id)
         assertEquals("Organic Apples", itemsAfterRollback[0].name)
+
+        // 5. Verify saved settings: preferences must remain untouched after aborted transaction!
+        val prefsAfterRollback = preferencesRepository.userPreferencesFlow.first()
+        assertEquals("Saved daysBeforeExpiry must remain unchanged after aborted transaction", 2, prefsAfterRollback.daysBeforeExpiryToNotify)
+        assertEquals("Saved defaultCurrency must remain unchanged after aborted transaction", "EUR", prefsAfterRollback.defaultCurrencyCode)
+        assertTrue("Saved roundCashChangeInr must remain unchanged after aborted transaction", prefsAfterRollback.roundCashChangeInr)
     }
 }
