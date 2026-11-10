@@ -40,7 +40,7 @@ class ExpiryNotificationWorker(
             }
         }
 
-        val db = GroceryPalDatabase.build(context)
+        val db = GroceryPalDatabase.getInstance(context)
         val pantryDao = db.pantryItemDao()
 
         // Read configured days before expiry from DataStore (default 3)

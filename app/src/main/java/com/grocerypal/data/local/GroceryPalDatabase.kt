@@ -173,6 +173,15 @@ abstract class GroceryPalDatabase : RoomDatabase() {
             }
         }
 
+        @Volatile
+        private var INSTANCE: GroceryPalDatabase? = null
+
+        fun getInstance(context: Context): GroceryPalDatabase {
+            return INSTANCE ?: synchronized(this) {
+                INSTANCE ?: build(context).also { INSTANCE = it }
+            }
+        }
+
         fun build(context: Context): GroceryPalDatabase {
             return Room.databaseBuilder(
                 context.applicationContext,

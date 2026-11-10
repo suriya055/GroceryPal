@@ -33,7 +33,7 @@ object DatabaseModule {
     fun provideDatabase(
         @ApplicationContext context: Context
     ): GroceryPalDatabase {
-        return GroceryPalDatabase.build(context)
+        return GroceryPalDatabase.getInstance(context)
     }
 
     @Provides
