@@ -10,8 +10,8 @@
     <style name="Theme.App.Starting" parent="Theme.SplashScreen">
         <!-- Brand background color for system splash: matches in-app splash starting color -->
         <item name="windowSplashScreenBackground">@color/splash_background</item>
-        <!-- Dedicated mascot icon sized for the 192dp safe circle -->
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_mascot</item>
+        <!-- Transparent splash icon so no square/circle icon pops up before in-app splash -->
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_transparent</item>
         <!-- Post splash screen theme -->
         <item name="postSplashScreenTheme">@style/Theme.GroceryPal</item>
     </style>

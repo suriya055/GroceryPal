@@ -32,6 +32,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         // Install AndroidX Core SplashScreen (Android 12+ and backported system splash)
         val splashScreen = installSplashScreen()
+        splashScreen.setOnExitAnimationListener { splashScreenViewProvider ->
+            splashScreenViewProvider.remove()
+        }
 
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
