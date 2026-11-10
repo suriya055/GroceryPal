@@ -581,7 +581,7 @@ fun ListDetailScreen(
                         viewModel.finishTrip(
                             storeName = tripStoreName,
                             carryOverUnchecked = carryOverUnchecked
-                        ) {
+                        ) { tripId ->
                             showFinishTripDialog = false
                             scope.launch {
                                 snackbarHostState.showSnackbar("Trip completed and saved to Insights!")

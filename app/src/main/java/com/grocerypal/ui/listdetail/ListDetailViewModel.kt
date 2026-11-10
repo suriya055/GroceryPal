@@ -25,7 +25,7 @@ class ListDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val shoppingListRepository: ShoppingListRepository,
     private val listItemRepository: ListItemRepository,
-    private val shoppingTripRepository: ShoppingTripRepository? = null
+    private val shoppingTripRepository: ShoppingTripRepository
 ) : ViewModel() {
 
     val listId: String = checkNotNull(savedStateHandle["listId"])
@@ -131,11 +131,11 @@ class ListDetailViewModel @Inject constructor(
         onFinished: (tripId: String) -> Unit
     ) {
         viewModelScope.launch {
-            val tripId = shoppingTripRepository?.finishTrip(
+            val tripId = shoppingTripRepository.finishTrip(
                 listId = listId,
                 storeName = storeName,
                 carryOverUnchecked = carryOverUnchecked
-            ) ?: ""
+            )
             onFinished(tripId)
         }
     }

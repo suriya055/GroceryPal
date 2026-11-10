@@ -8,6 +8,7 @@ import com.grocerypal.domain.model.ShoppingList
 import com.grocerypal.ui.MainDispatcherRule
 import com.grocerypal.ui.fake.FakeListItemRepository
 import com.grocerypal.ui.fake.FakeShoppingListRepository
+import com.grocerypal.ui.fake.FakeShoppingTripRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -28,6 +29,7 @@ class ListDetailViewModelTest {
 
     private lateinit var shoppingListRepo: FakeShoppingListRepository
     private lateinit var listItemRepo: FakeListItemRepository
+    private lateinit var shoppingTripRepo: FakeShoppingTripRepository
     private lateinit var viewModel: ListDetailViewModel
 
     private val testListId = "list-detail-1"
@@ -36,6 +38,7 @@ class ListDetailViewModelTest {
     fun setUp() = runTest {
         shoppingListRepo = FakeShoppingListRepository()
         listItemRepo = FakeListItemRepository()
+        shoppingTripRepo = FakeShoppingTripRepository()
 
         val list = ShoppingList(
             id = testListId,
@@ -47,7 +50,8 @@ class ListDetailViewModelTest {
         viewModel = ListDetailViewModel(
             savedStateHandle = SavedStateHandle(mapOf("listId" to testListId)),
             shoppingListRepository = shoppingListRepo,
-            listItemRepository = listItemRepo
+            listItemRepository = listItemRepo,
+            shoppingTripRepository = shoppingTripRepo
         )
     }
 
@@ -165,5 +169,22 @@ class ListDetailViewModelTest {
         assertEquals(1, reordered[1].sortOrder)
         assertEquals("Apples", reordered[2].name)
         assertEquals(2, reordered[2].sortOrder)
+    }
+
+    @Test
+    fun testFinishTripCallsRepository() = runTest {
+        var finishedTripId: String? = null
+        viewModel.finishTrip(
+            storeName = "Whole Foods",
+            carryOverUnchecked = true
+        ) { tripId ->
+            finishedTripId = tripId
+        }
+
+        assertNotNull(finishedTripId)
+        assertTrue(finishedTripId!!.startsWith("trip-"))
+        assertEquals(finishedTripId, shoppingTripRepo.lastFinishedTripId)
+        assertEquals("Whole Foods", shoppingTripRepo.lastFinishedStoreName)
+        assertEquals(true, shoppingTripRepo.lastCarryOverUnchecked)
     }
 }
