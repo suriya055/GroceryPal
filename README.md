@@ -229,5 +229,28 @@ Following the top app bar header simplification (Home top bar capped to Logo, Ti
 | **Recipes & Meal Plans** | 3-dot overflow menu | Bottom Navigation Bar -> `Meals` tab |
 | **Spending Insights** | 3-dot overflow menu | Bottom Navigation Bar -> `Insights` tab |
 
+---
+
+## 12. Soft Green Theme & WCAG AA Contrast Audit
+
+The app's brand palette is directly sampled from the mascot and logo artwork, with dynamic color turned off by default (`dynamicColor = false` in `Theme.kt`) to ensure the fresh soft green identity remains consistent across all Android 12+ devices.
+
+### Measured Contrast Ratios (Target: WCAG AA $\ge$ 4.5:1)
+
+| UI Element Pair | Foreground Color | Background Color | Contrast Ratio | WCAG AA Status |
+|-----------------|------------------|------------------|----------------|----------------|
+| **Body text on Light Background** | `#191C19` (Charcoal) | `#F4F5EF` (Brand Background) | **15.68 : 1** | PASS ($\ge$ 4.5:1) |
+| **Title text on Light Background** | `#143818` (Deep Forest) | `#F4F5EF` (Brand Background) | **11.91 : 1** | PASS ($\ge$ 4.5:1) |
+| **Card text on Surface** | `#191C19` (Charcoal) | `#FFFFFF` (Surface Card) | **17.19 : 1** | PASS ($\ge$ 4.5:1) |
+| **Card text on Surface Tint** | `#191C19` (Charcoal) | `#D0E7CB` (Primary Container) | **13.08 : 1** | PASS ($\ge$ 4.5:1) |
+| **Primary Button label** | `#0D2E0F` (On-Primary) | `#67B057` (Brand Primary) | **5.60 : 1** | PASS ($\ge$ 4.5:1) |
+| **Dark Mode Body text** | `#E2E6DF` (On-Background) | `#121512` (Dark Background) | **14.56 : 1** | PASS ($\ge$ 4.5:1) |
+| **Dark Mode Sage Primary** | `#8EBF80` (Sage Primary) | `#121512` (Dark Background) | **8.68 : 1** | PASS ($\ge$ 4.5:1) |
+| **Dark Mode Button label** | `#072409` (On-Primary) | `#8EBF80` (Sage Primary) | **7.41 : 1** | PASS ($\ge$ 4.5:1) |
+
+> [!NOTE]
+> White (`#FFFFFF`) on `#67B057` yields only 2.65:1 (failing WCAG AA normal text). Consequently, GroceryPal binds `onPrimary` to `#0D2E0F` (deep forest green extracted from artwork shadows), achieving a compliant **5.60:1** contrast ratio.
+
+
 
 

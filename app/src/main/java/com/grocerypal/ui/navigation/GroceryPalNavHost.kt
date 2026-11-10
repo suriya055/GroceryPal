@@ -20,8 +20,10 @@ import androidx.compose.material.icons.outlined.ShoppingBag
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -153,7 +155,10 @@ fun GroceryPalNavHost(
     if (isWideScreen) {
         Row(modifier = modifier.fillMaxSize()) {
             if (isTopLevelDestination) {
-                NavigationRail {
+                NavigationRail(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    header = null
+                ) {
                     topLevelDestinations.forEach { item ->
                         val selected = currentDestination?.hierarchy?.any {
                             it.route?.startsWith(item.baseRoute) == true
@@ -167,7 +172,14 @@ fun GroceryPalNavHost(
                                     contentDescription = item.contentDescription
                                 )
                             },
-                            label = { Text(item.label) }
+                            label = { Text(item.label) },
+                            colors = NavigationRailItemDefaults.colors(
+                                selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         )
                     }
                 }
@@ -184,7 +196,10 @@ fun GroceryPalNavHost(
         Scaffold(
             bottomBar = {
                 if (isTopLevelDestination) {
-                    NavigationBar {
+                    NavigationBar(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        tonalElevation = 3.dp
+                    ) {
                         topLevelDestinations.forEach { item ->
                             val selected = currentDestination?.hierarchy?.any {
                                 it.route?.startsWith(item.baseRoute) == true
@@ -198,7 +213,14 @@ fun GroceryPalNavHost(
                                         contentDescription = item.contentDescription
                                     )
                                 },
-                                label = { Text(item.label) }
+                                label = { Text(item.label) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             )
                         }
                     }
