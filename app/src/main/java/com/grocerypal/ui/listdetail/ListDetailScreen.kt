@@ -291,10 +291,11 @@ fun ListDetailScreen(
 
                     DropdownMenu(
                         expanded = showOverflowMenu,
-                        onDismissRequest = { showOverflowMenu = false }
+                        onDismissRequest = { showOverflowMenu = false },
+                        modifier = Modifier.widthIn(min = 220.dp)
                     ) {
                         DropdownMenuItem(
-                            text = { Text(if (isStoreMode) "Exit Store Mode" else "Store Mode") },
+                            text = { Text(if (isStoreMode) "Exit Store Mode" else "Store Mode", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             onClick = {
                                 showOverflowMenu = false
                                 viewModel.toggleStoreMode()
@@ -309,7 +310,7 @@ fun ListDetailScreen(
                         )
                         if (checkedItems.isNotEmpty()) {
                             DropdownMenuItem(
-                                text = { Text("Finish Trip") },
+                                text = { Text("Finish Trip", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                 onClick = {
                                     showOverflowMenu = false
                                     showFinishTripDialog = true
@@ -324,7 +325,7 @@ fun ListDetailScreen(
                             )
                         }
                         DropdownMenuItem(
-                            text = { Text("Split Bill") },
+                            text = { Text("Split Bill", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             onClick = {
                                 showOverflowMenu = false
                                 onNavigateToBillSplitter(viewModel.listId)
@@ -334,7 +335,7 @@ fun ListDetailScreen(
                             }
                         )
                         DropdownMenuItem(
-                            text = { Text("Change Calculator") },
+                            text = { Text("Change Calculator", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             onClick = {
                                 showOverflowMenu = false
                                 val grandTotal = calculationSummary?.grandTotal?.amount?.stripTrailingZeros()?.toPlainString() ?: "0.00"
@@ -346,7 +347,7 @@ fun ListDetailScreen(
                             }
                         )
                         DropdownMenuItem(
-                            text = { Text("Compare Prices") },
+                            text = { Text("Compare Prices", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             onClick = {
                                 showOverflowMenu = false
                                 onNavigateToPriceComparison()
@@ -356,7 +357,7 @@ fun ListDetailScreen(
                             }
                         )
                         DropdownMenuItem(
-                            text = { Text("Rename List") },
+                            text = { Text("Rename List", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             onClick = {
                                 showOverflowMenu = false
                                 renameInput = shoppingList?.name ?: ""
@@ -367,7 +368,7 @@ fun ListDetailScreen(
                             }
                         )
                         DropdownMenuItem(
-                            text = { Text(if (shoppingList?.isArchived == true) "Unarchive List" else "Archive List") },
+                            text = { Text(if (shoppingList?.isArchived == true) "Unarchive List" else "Archive List", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             onClick = {
                                 showOverflowMenu = false
                                 viewModel.toggleArchiveList()
@@ -377,7 +378,7 @@ fun ListDetailScreen(
                             }
                         )
                         DropdownMenuItem(
-                            text = { Text("Delete List", color = MaterialTheme.colorScheme.error) },
+                            text = { Text("Delete List", color = MaterialTheme.colorScheme.error, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             onClick = {
                                 showOverflowMenu = false
                                 showDeleteDialog = true
