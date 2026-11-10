@@ -118,6 +118,9 @@ To guarantee that daily expiry reminders trigger reliably:
 
 GroceryPal uses R8 code shrinking and resource optimization in `release` builds (`isMinifyEnabled = true`), guarded by strict ProGuard keep rules in `app/proguard-rules.pro` for Room entities, Hilt ViewModels, Compose, ML Kit, and WorkManager.
 
+> [!NOTE]
+> **Release APK Signing Configuration**: In this repository, `app/build.gradle.kts` sets `release { signingConfig = signingConfigs.getByName("debug") }`. This allows release-minified (R8) builds to be assembled (`./gradlew :app:assembleRelease`) and installed directly onto physical hardware via `adb install` or Android package installer for real-device testing without requiring custom developer certificates. For production distribution (Google Play Store, F-Droid), override the release signing config as shown below.
+
 ### Generating a Production Keystore
 Generate a private release keystore using the standard JDK `keytool` utility (never commit `.keystore` or `.jks` files to version control):
 ```bash
