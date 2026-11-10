@@ -26,7 +26,7 @@ data class UserPreferences(
 )
 
 @Singleton
-class UserPreferencesRepository @Inject constructor(
+open class UserPreferencesRepository @Inject constructor(
     @ApplicationContext private val context: Context
 ) {
     object PreferencesKeys {
@@ -35,7 +35,7 @@ class UserPreferencesRepository @Inject constructor(
         val ROUND_CASH_CHANGE_INR = booleanPreferencesKey("round_cash_change_inr")
     }
 
-    val userPreferencesFlow: Flow<UserPreferences> = context.dataStore.data
+    open val userPreferencesFlow: Flow<UserPreferences> = context.dataStore.data
         .catch { exception ->
             if (exception is IOException) {
                 emit(emptyPreferences())
@@ -51,20 +51,20 @@ class UserPreferencesRepository @Inject constructor(
             )
         }
 
-    suspend fun updateDaysBeforeExpiry(days: Int) {
+    open suspend fun updateDaysBeforeExpiry(days: Int) {
         require(days in 0..30) { "Days must be between 0 and 30" }
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.DAYS_BEFORE_EXPIRY] = days
         }
     }
 
-    suspend fun updateDefaultCurrency(currencyCode: String) {
+    open suspend fun updateDefaultCurrency(currencyCode: String) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.DEFAULT_CURRENCY] = currencyCode.trim().uppercase()
         }
     }
 
-    suspend fun updateRoundCashChangeInr(enabled: Boolean) {
+    open suspend fun updateRoundCashChangeInr(enabled: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.ROUND_CASH_CHANGE_INR] = enabled
         }

@@ -209,7 +209,8 @@ class BackupRoundTripTest {
         assertTrue(db.shoppingTripDao().getAllTripsSync().isEmpty())
 
         // 5. Restore from payload
-        backupManager.restoreBackup(payload)
+        val restoreResult = backupManager.restoreBackup(payload)
+        assertEquals(RestoreResult.Success, restoreResult)
 
         // 6. Verify restored entities match original data identically
         val restoredLists = db.shoppingListDao().getAllListsSync()
@@ -287,5 +288,102 @@ class BackupRoundTripTest {
         val expectedDate = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date(tripEpochMs))
         val expectedDataRow = "\"$expectedDate\",\"Trader Joe's, \"\"Uptown\"\"\",\"Weekly, \"\"Healthy\"\" Organic\",\"Apples, \"\"Honeycrisp\"\" Organic\",\"Produce, Fresh\",2.5,KILOGRAM,3.99,KILOGRAM,9.98,USD"
         assertEquals(expectedDataRow, lines[1])
+    }
+
+    @Test
+    fun testRestoreBackup_ExceptionMidImport_RollsBackDatabaseAndLeavesDataUnchanged() = runTest {
+        // 1. Seed initial data into the database
+        val initialList = ShoppingListEntity(
+            id = "list-safe-1",
+            name = "Safe Shopping List",
+            colorHex = "#2E7D32",
+            isArchived = false,
+            taxMode = "TAX_EXCLUSIVE",
+            taxRatePercent = "5.00",
+            budgetMinorUnits = 5000L,
+            currencyCode = "USD",
+            createdAt = 5000L,
+            updatedAt = 5000L
+        )
+        db.shoppingListDao().insertList(initialList)
+
+        val initialItem = ListItemEntity(
+            id = "item-safe-1",
+            listId = "list-safe-1",
+            name = "Organic Apples",
+            quantity = "2",
+            quantityUnit = "KG",
+            pricePerUnitMinorUnits = 300L,
+            pricingUnit = "KG",
+            categoryId = "c1",
+            categoryName = "Produce",
+            notes = "Do not lose",
+            isChecked = false,
+            sortOrder = 0,
+            createdAt = 5000L
+        )
+        db.listItemDao().insertItem(initialItem)
+
+        // Verify initial state
+        assertEquals(1, db.shoppingListDao().getAllListsSync().size)
+        assertEquals(1, db.listItemDao().getItemsForListSync("list-safe-1").size)
+
+        // 2. Construct a corrupted/fault-injecting payload:
+        // Its shoppingLists has a new list "Incoming Uncommitted List",
+        // but pantryItems throws an exception when iterated over mid-import!
+        val faultInjectionPantryList = object : java.util.AbstractList<PantryItemEntity>() {
+            override val size: Int = 1
+            override fun get(index: Int): PantryItemEntity {
+                throw IllegalStateException("Simulated mid-import corruption exception during table restore")
+            }
+        }
+
+        val incomingList = ShoppingListEntity(
+            id = "list-incoming",
+            name = "Incoming Uncommitted List",
+            colorHex = "#FF0000",
+            isArchived = false,
+            taxMode = "TAX_INCLUSIVE",
+            taxRatePercent = "10.00",
+            budgetMinorUnits = null,
+            currencyCode = "USD",
+            createdAt = 6000L,
+            updatedAt = 6000L
+        )
+
+        val faultyPayload = BackupPayload(
+            schemaVersion = BackupManager.CURRENT_SCHEMA_VERSION,
+            exportedAtEpochMs = 6000L,
+            shoppingLists = listOf(incomingList),
+            listItems = emptyList(),
+            pantryItems = faultInjectionPantryList,
+            recipes = emptyList(),
+            recipeIngredients = emptyList(),
+            mealPlanEntries = emptyList(),
+            shoppingTrips = emptyList(),
+            tripItems = emptyList(),
+            userPreferences = UserPreferencesBackup(daysBeforeExpiryToNotify = 10)
+        )
+
+        // 3. Attempt restore and verify it throws the exception
+        var exceptionThrown = false
+        try {
+            backupManager.restoreBackup(faultyPayload)
+        } catch (e: IllegalStateException) {
+            exceptionThrown = true
+            assertTrue(e.message!!.contains("Simulated mid-import corruption"))
+        }
+        assertTrue("Expected IllegalStateException to be thrown mid-import", exceptionThrown)
+
+        // 4. Verify atomic rollback: the original database is completely untouched!
+        val listsAfterRollback = db.shoppingListDao().getAllListsSync()
+        assertEquals("Existing lists must remain intact after aborted transaction", 1, listsAfterRollback.size)
+        assertEquals("list-safe-1", listsAfterRollback[0].id)
+        assertEquals("Safe Shopping List", listsAfterRollback[0].name)
+
+        val itemsAfterRollback = db.listItemDao().getItemsForListSync("list-safe-1")
+        assertEquals("Existing items must remain intact after aborted transaction", 1, itemsAfterRollback.size)
+        assertEquals("item-safe-1", itemsAfterRollback[0].id)
+        assertEquals("Organic Apples", itemsAfterRollback[0].name)
     }
 }

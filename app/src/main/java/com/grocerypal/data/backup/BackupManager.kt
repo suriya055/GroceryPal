@@ -53,6 +53,11 @@ data class BackupPayload(
     val userPreferences: UserPreferencesBackup? = null
 )
 
+sealed class RestoreResult {
+    object Success : RestoreResult()
+    data class PartialSuccess(val message: String, val cause: Throwable? = null) : RestoreResult()
+}
+
 @Singleton
 class BackupManager @Inject constructor(
     private val database: GroceryPalDatabase,
@@ -521,7 +526,9 @@ class BackupManager @Inject constructor(
         return sb.toString()
     }
 
-    suspend fun restoreBackup(payload: BackupPayload) {
+    suspend fun restoreBackup(payload: BackupPayload): RestoreResult {
+        // Step 1: Database wipe and entity restore runs inside a single atomic transaction.
+        // If any error occurs during this transaction, all changes are automatically rolled back.
         database.withTransaction {
             // Wipe existing data
             database.shoppingTripDao().deleteAllTripItems()
@@ -562,13 +569,23 @@ class BackupManager @Inject constructor(
             }
         }
 
-        // Restore user preferences if present in payload and repository is available
-        payload.userPreferences?.let { prefs ->
-            preferencesRepository?.let { repo ->
-                repo.updateDaysBeforeExpiry(prefs.daysBeforeExpiryToNotify)
-                repo.updateDefaultCurrency(prefs.defaultCurrencyCode)
-                repo.updateRoundCashChangeInr(prefs.roundCashChangeInr)
+        // Step 2: Restore user preferences ONLY AFTER database transaction succeeds.
+        // If updating preferences encounters an exception, report partial failure so the user knows
+        // the database was restored but preferences could not be applied.
+        if (payload.userPreferences != null && preferencesRepository != null) {
+            try {
+                val prefs = payload.userPreferences
+                preferencesRepository.updateDaysBeforeExpiry(prefs.daysBeforeExpiryToNotify)
+                preferencesRepository.updateDefaultCurrency(prefs.defaultCurrencyCode)
+                preferencesRepository.updateRoundCashChangeInr(prefs.roundCashChangeInr)
+            } catch (e: Exception) {
+                return RestoreResult.PartialSuccess(
+                    message = "Database data was restored successfully, but settings could not be updated: ${e.message}",
+                    cause = e
+                )
             }
         }
+
+        return RestoreResult.Success
     }
 }

@@ -58,8 +58,14 @@ class BackupViewModel @Inject constructor(
         val payload = pendingPayload ?: return
         viewModelScope.launch {
             try {
-                backupManager.restoreBackup(payload)
-                _statusMessage.value = "Backup restored successfully!"
+                when (val result = backupManager.restoreBackup(payload)) {
+                    is com.grocerypal.data.backup.RestoreResult.Success -> {
+                        _statusMessage.value = "Backup restored successfully!"
+                    }
+                    is com.grocerypal.data.backup.RestoreResult.PartialSuccess -> {
+                        _statusMessage.value = result.message
+                    }
+                }
                 dismissPreview()
                 onComplete()
             } catch (e: Exception) {

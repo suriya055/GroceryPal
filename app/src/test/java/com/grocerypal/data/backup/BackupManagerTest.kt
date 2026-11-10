@@ -110,4 +110,40 @@ class BackupManagerTest {
         org.junit.Assert.assertFalse("Preview must indicate settings are not included", preview.includesSettings)
         org.junit.Assert.assertNull(payload.userPreferences)
     }
+
+    @Test
+    fun testRestoreBackup_ReportsPartialFailure_WhenPreferencesUpdateFails() = kotlinx.coroutines.test.runTest {
+        val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val db = androidx.room.Room.inMemoryDatabaseBuilder(context, com.grocerypal.data.local.GroceryPalDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
+
+        val failingRepo = object : com.grocerypal.data.preferences.UserPreferencesRepository(context) {
+            override suspend fun updateDefaultCurrency(currencyCode: String) {
+                throw java.io.IOException("Simulated DataStore write failure")
+            }
+        }
+
+        val manager = BackupManager(db, failingRepo)
+        val payload = BackupPayload(
+            schemaVersion = 4,
+            exportedAtEpochMs = 1000L,
+            shoppingLists = emptyList(),
+            listItems = emptyList(),
+            pantryItems = emptyList(),
+            recipes = emptyList(),
+            recipeIngredients = emptyList(),
+            mealPlanEntries = emptyList(),
+            shoppingTrips = emptyList(),
+            tripItems = emptyList(),
+            userPreferences = UserPreferencesBackup(defaultCurrencyCode = "EUR")
+        )
+
+        val result = manager.restoreBackup(payload)
+        assertTrue("Expected RestoreResult.PartialSuccess", result is RestoreResult.PartialSuccess)
+        val partial = result as RestoreResult.PartialSuccess
+        assertTrue(partial.message.contains("Simulated DataStore write failure"))
+
+        db.close()
+    }
 }
