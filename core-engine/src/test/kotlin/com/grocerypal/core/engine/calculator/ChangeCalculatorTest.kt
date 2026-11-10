@@ -140,4 +140,35 @@ class ChangeCalculatorTest {
         assertEquals(1, counts2["₹1 Coin"])
         assertEquals(null, counts2["50p Coin"])
     }
+
+    @Test
+    fun testUSDChangeBreakdownForTwoSixtyFive() {
+        // QA Step 16: Verification of exact engine denomination breakdown for $2.65 change.
+        // Hand calculation for $2.65 (265 minor units) using USD currency configuration:
+        // - $1 Bill / Coin (100¢): 265 / 100 = 2 -> 200¢, remainder 65¢
+        // - 25¢ Quarter     (25¢):  65 / 25  = 2 ->  50¢, remainder 15¢
+        // - 10¢ Dime        (10¢):  15 / 10  = 1 ->  10¢, remainder  5¢
+        // - 5¢ Nickel        (5¢):   5 / 5   = 1 ->   5¢, remainder  0¢
+        // - 1¢ Penny         (1¢):   0 / 1   = 0 -> omitted
+        // Total verified sum: 2x$1.00 + 2x$0.25 + 1x$0.10 + 1x$0.05 = $2.00 + $0.50 + $0.10 + $0.05 = $2.65
+        val totalDue = Money(BigDecimal("17.35"), "USD")
+        val amountPaid = Money(BigDecimal("20.00"), "USD")
+
+        val result = ChangeCalculator.calculate(amountPaid, totalDue)
+
+        assertFalse(result.isUnderpaid)
+        assertEquals(Money(BigDecimal("2.65"), "USD"), result.changeDue)
+
+        val counts = result.denominationBreakdown.associate { it.label to it.count }
+        assertEquals(2, counts["$1 Bill / Coin"])
+        assertEquals(2, counts["25¢ Quarter"])
+        assertEquals(1, counts["10¢ Dime"])
+        assertEquals(1, counts["5¢ Nickel"])
+        assertEquals(null, counts["1¢ Penny"])
+
+        val sumBreakdown = result.denominationBreakdown.fold(Money.zero("USD")) { acc, item ->
+            acc + (item.denomination * BigDecimal.valueOf(item.count.toLong()))
+        }.roundToDisplay()
+        assertEquals(Money(BigDecimal("2.65"), "USD"), sumBreakdown)
+    }
 }
