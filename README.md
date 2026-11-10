@@ -150,7 +150,10 @@ To sign production APKs or Android App Bundles without hardcoding secrets:
    ./gradlew :app:bundleRelease
    ```
 
-### Backup Rationale (`android:allowBackup="false"`)
+### Backup Rationale (`android:allowBackup="false"`) & Plain JSON Format
 `android:allowBackup` is deliberately configured to `false` in `AndroidManifest.xml`.
-GroceryPal is a privacy-first, offline financial and inventory management tool. Automatic, unencrypted Android cloud backups across arbitrary cloud endpoints risk leaking private household spending, budget constraints, and custom item history. Instead, GroceryPal provides an in-app, user-controlled, deterministic JSON export and import facility with schema version validation and corrupted file rejection.
+GroceryPal is a privacy-first, offline financial and inventory management tool. Automatic Android cloud backups across arbitrary cloud endpoints risk leaking private household spending, budget constraints, and custom item history. Instead, GroceryPal provides an in-app, user-controlled, deterministic JSON export and import facility with schema version validation and corrupted file rejection.
+
+**Security Notice on Backups**:
+Backup files exported by GroceryPal are **plain, unencrypted JSON text files**. They contain your lists, pantry inventory, recipes, trip history, and user settings in standard readable JSON without encryption. Users are advised to store and transfer exported backup files securely.
 

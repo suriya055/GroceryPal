@@ -17,8 +17,16 @@ import java.math.RoundingMode
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.grocerypal.data.preferences.UserPreferencesRepository
+import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 import javax.inject.Singleton
+
+data class UserPreferencesBackup(
+    val daysBeforeExpiryToNotify: Int = 3,
+    val defaultCurrencyCode: String = "USD",
+    val roundCashChangeInr: Boolean = false
+)
 
 data class BackupPreview(
     val schemaVersion: Int,
@@ -27,7 +35,8 @@ data class BackupPreview(
     val itemCount: Int,
     val pantryItemCount: Int,
     val recipeCount: Int,
-    val tripCount: Int
+    val tripCount: Int,
+    val includesSettings: Boolean = false
 )
 
 data class BackupPayload(
@@ -40,12 +49,14 @@ data class BackupPayload(
     val recipeIngredients: List<RecipeIngredientEntity>,
     val mealPlanEntries: List<MealPlanEntryEntity>,
     val shoppingTrips: List<ShoppingTripEntity>,
-    val tripItems: List<TripItemEntity>
+    val tripItems: List<TripItemEntity>,
+    val userPreferences: UserPreferencesBackup? = null
 )
 
 @Singleton
 class BackupManager @Inject constructor(
-    private val database: GroceryPalDatabase
+    private val database: GroceryPalDatabase,
+    private val preferencesRepository: UserPreferencesRepository? = null
 ) {
     companion object {
         const val CURRENT_SCHEMA_VERSION = 4
@@ -258,6 +269,15 @@ class BackupManager @Inject constructor(
                 )
             }
 
+            val userPrefsBackup = if (root.has("userPreferences") && !root.isNull("userPreferences")) {
+                val p = root.getJSONObject("userPreferences")
+                UserPreferencesBackup(
+                    daysBeforeExpiryToNotify = p.optInt("daysBeforeExpiryToNotify", 3),
+                    defaultCurrencyCode = p.optString("defaultCurrencyCode", "USD"),
+                    roundCashChangeInr = p.optBoolean("roundCashChangeInr", false)
+                )
+            } else null
+
             val preview = BackupPreview(
                 schemaVersion = schemaVersion,
                 exportedAtFormatted = formattedDate,
@@ -265,7 +285,8 @@ class BackupManager @Inject constructor(
                 itemCount = itemsList.size,
                 pantryItemCount = pantryList.size,
                 recipeCount = recipesList.size,
-                tripCount = tripsList.size
+                tripCount = tripsList.size,
+                includesSettings = userPrefsBackup != null
             )
 
             val payload = BackupPayload(
@@ -278,7 +299,8 @@ class BackupManager @Inject constructor(
                 recipeIngredients = ingredientsList,
                 mealPlanEntries = mealPlanList,
                 shoppingTrips = tripsList,
-                tripItems = tripItemsList
+                tripItems = tripItemsList,
+                userPreferences = userPrefsBackup
             )
 
             return Pair(preview, payload)
@@ -445,6 +467,15 @@ class BackupManager @Inject constructor(
         }
         root.put("tripItems", tripItemsArray)
 
+        if (preferencesRepository != null) {
+            val prefs = preferencesRepository.userPreferencesFlow.first()
+            val prefsObj = JSONObject()
+            prefsObj.put("daysBeforeExpiryToNotify", prefs.daysBeforeExpiryToNotify)
+            prefsObj.put("defaultCurrencyCode", prefs.defaultCurrencyCode)
+            prefsObj.put("roundCashChangeInr", prefs.roundCashChangeInr)
+            root.put("userPreferences", prefsObj)
+        }
+
         return root.toString(2)
     }
 
@@ -528,6 +559,15 @@ class BackupManager @Inject constructor(
             }
             if (payload.tripItems.isNotEmpty()) {
                 database.shoppingTripDao().insertTripItems(payload.tripItems)
+            }
+        }
+
+        // Restore user preferences if present in payload and repository is available
+        payload.userPreferences?.let { prefs ->
+            preferencesRepository?.let { repo ->
+                repo.updateDaysBeforeExpiry(prefs.daysBeforeExpiryToNotify)
+                repo.updateDefaultCurrency(prefs.defaultCurrencyCode)
+                repo.updateRoundCashChangeInr(prefs.roundCashChangeInr)
             }
         }
     }

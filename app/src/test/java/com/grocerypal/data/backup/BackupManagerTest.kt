@@ -70,4 +70,44 @@ class BackupManagerTest {
             exception.message!!.contains("Not a valid JSON document")
         )
     }
+
+    @Test
+    fun testSettingsIncludedInBackupParsing() {
+        val jsonWithSettings = """
+            {
+              "app": "GroceryPal",
+              "schemaVersion": 4,
+              "exportedAtEpochMs": 1700000000000,
+              "shoppingLists": [],
+              "userPreferences": {
+                "daysBeforeExpiryToNotify": 5,
+                "defaultCurrencyCode": "INR",
+                "roundCashChangeInr": true
+              }
+            }
+        """.trimIndent()
+
+        val (preview, payload) = BackupManager.parseAndValidateBackup(jsonWithSettings)
+        assertTrue("Preview must indicate settings are included", preview.includesSettings)
+        org.junit.Assert.assertNotNull(payload.userPreferences)
+        assertEquals(5, payload.userPreferences!!.daysBeforeExpiryToNotify)
+        assertEquals("INR", payload.userPreferences!!.defaultCurrencyCode)
+        assertEquals(true, payload.userPreferences!!.roundCashChangeInr)
+    }
+
+    @Test
+    fun testBackupWithoutSettingsParsesSafely() {
+        val jsonWithoutSettings = """
+            {
+              "app": "GroceryPal",
+              "schemaVersion": 4,
+              "exportedAtEpochMs": 1700000000000,
+              "shoppingLists": []
+            }
+        """.trimIndent()
+
+        val (preview, payload) = BackupManager.parseAndValidateBackup(jsonWithoutSettings)
+        org.junit.Assert.assertFalse("Preview must indicate settings are not included", preview.includesSettings)
+        org.junit.Assert.assertNull(payload.userPreferences)
+    }
 }
