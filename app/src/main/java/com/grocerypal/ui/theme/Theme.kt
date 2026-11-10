@@ -49,7 +49,7 @@ private val DarkColorScheme = darkColorScheme(
 @Composable
 fun GroceryPalTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false, // Disabled by default so app stays brand green on Android 12+
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
