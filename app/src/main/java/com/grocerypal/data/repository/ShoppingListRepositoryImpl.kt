@@ -73,13 +73,13 @@ class ShoppingListRepositoryImpl @Inject constructor(
     }
 
     override fun getListById(id: String): Flow<ShoppingList?> {
-        return shoppingListDao.getListById(id).map { entity ->
-            entity?.let { toDomain(it) }
+        return shoppingListDao.getListSummaryById(id).map { summary ->
+            summary?.let { toDomain(it) }
         }
     }
 
     override suspend fun getListByIdSync(id: String): ShoppingList? {
-        return shoppingListDao.getListByIdSync(id)?.let { toDomain(it) }
+        return shoppingListDao.getListSummaryByIdSync(id)?.let { toDomain(it) }
     }
 
     override suspend fun createList(list: ShoppingList) {
@@ -124,6 +124,33 @@ class ShoppingListRepositoryImpl @Inject constructor(
     override suspend fun setArchived(id: String, isArchived: Boolean) {
         val original = shoppingListDao.getListByIdSync(id) ?: return
         shoppingListDao.updateList(original.copy(isArchived = isArchived, updatedAt = System.currentTimeMillis()))
+    }
+
+    private fun toDomain(summary: com.grocerypal.data.local.dao.ShoppingListSummary): ShoppingList {
+        return ShoppingList(
+            id = summary.id,
+            name = summary.name,
+            colorHex = summary.colorHex,
+            isArchived = summary.isArchived,
+            taxSetting = TaxSetting(
+                mode = try {
+                    TaxMode.valueOf(summary.taxMode)
+                } catch (_: Exception) {
+                    TaxMode.TAX_EXCLUSIVE
+                },
+                defaultRatePercent = try {
+                    BigDecimal(summary.taxRatePercent)
+                } catch (_: Exception) {
+                    BigDecimal.ZERO
+                }
+            ),
+            budget = summary.budgetMinorUnits?.let { Money.fromMinorUnits(it, summary.currencyCode) },
+            currencyCode = summary.currencyCode,
+            itemCount = summary.totalItems,
+            checkedItemCount = summary.checkedItems,
+            createdAt = summary.createdAt,
+            updatedAt = summary.updatedAt
+        )
     }
 
     private fun toDomain(entity: ShoppingListEntity): ShoppingList {

@@ -125,4 +125,58 @@ class ShoppingListDaoTest {
         assertNull(deletedList)
         assertNull(deletedItem)
     }
+
+    @Test
+    fun testQueryListSummaryByIdPopulatesCounts() = runBlocking {
+        val list = ShoppingListEntity(
+            id = "list-summary-single",
+            name = "Single List Summary",
+            colorHex = "#2E7D32",
+            isArchived = false,
+            taxMode = "TAX_EXCLUSIVE",
+            taxRatePercent = "5.00",
+            budgetMinorUnits = 5000L,
+            currencyCode = "USD"
+        )
+        shoppingListDao.insertList(list)
+
+        val item1 = ListItemEntity(
+            id = "item-sum-1",
+            listId = "list-summary-single",
+            name = "Bread",
+            quantity = "1",
+            quantityUnit = "PIECE",
+            pricePerUnitMinorUnits = 250L,
+            pricingUnit = "PIECE",
+            categoryId = "cat_bakery",
+            categoryName = "Bakery",
+            isChecked = true
+        )
+        val item2 = ListItemEntity(
+            id = "item-sum-2",
+            listId = "list-summary-single",
+            name = "Butter",
+            quantity = "1",
+            quantityUnit = "PIECE",
+            pricePerUnitMinorUnits = 400L,
+            pricingUnit = "PIECE",
+            categoryId = "cat_dairy",
+            categoryName = "Dairy",
+            isChecked = false
+        )
+        listItemDao.insertItem(item1)
+        listItemDao.insertItem(item2)
+
+        val summary = shoppingListDao.getListSummaryById("list-summary-single").first()
+        assertNotNull(summary)
+        assertEquals("Single List Summary", summary!!.name)
+        // Hand-computed expected counts: 2 total items, 1 checked item
+        assertEquals(2, summary.totalItems)
+        assertEquals(1, summary.checkedItems)
+
+        val summarySync = shoppingListDao.getListSummaryByIdSync("list-summary-single")
+        assertNotNull(summarySync)
+        assertEquals(2, summarySync!!.totalItems)
+        assertEquals(1, summarySync.checkedItems)
+    }
 }

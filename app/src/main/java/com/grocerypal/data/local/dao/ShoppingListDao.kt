@@ -68,6 +68,36 @@ interface ShoppingListDao {
     @Query("SELECT * FROM shopping_lists WHERE id = :id")
     suspend fun getListByIdSync(id: String): ShoppingListEntity?
 
+    @Query(
+        """
+        SELECT 
+            l.id, l.name, l.colorHex, l.isArchived, l.taxMode, l.taxRatePercent, 
+            l.budgetMinorUnits, l.currencyCode, l.createdAt, l.updatedAt,
+            COUNT(i.id) AS totalItems,
+            COALESCE(SUM(CASE WHEN i.isChecked = 1 THEN 1 ELSE 0 END), 0) AS checkedItems
+        FROM shopping_lists l
+        LEFT JOIN list_items i ON l.id = i.listId
+        WHERE l.id = :id
+        GROUP BY l.id
+        """
+    )
+    fun getListSummaryById(id: String): Flow<ShoppingListSummary?>
+
+    @Query(
+        """
+        SELECT 
+            l.id, l.name, l.colorHex, l.isArchived, l.taxMode, l.taxRatePercent, 
+            l.budgetMinorUnits, l.currencyCode, l.createdAt, l.updatedAt,
+            COUNT(i.id) AS totalItems,
+            COALESCE(SUM(CASE WHEN i.isChecked = 1 THEN 1 ELSE 0 END), 0) AS checkedItems
+        FROM shopping_lists l
+        LEFT JOIN list_items i ON l.id = i.listId
+        WHERE l.id = :id
+        GROUP BY l.id
+        """
+    )
+    suspend fun getListSummaryByIdSync(id: String): ShoppingListSummary?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertList(list: ShoppingListEntity)
 
