@@ -7,6 +7,7 @@ hilt = "2.51.1"                       # VERIFIED: Dagger Hilt for Kotlin 2.0
 
 # AndroidX Core & UI
 coreKtx = "1.15.0" # VERIFIED: Core KTX
+coreSplashscreen = "1.0.1" # VERIFIED: AndroidX Core SplashScreen official stable release
 lifecycle = "2.8.7" # VERIFIED: Lifecycle runtime and viewmodel
 activityCompose = "1.9.3" # VERIFIED: Activity Compose integration
 composeBom = "2024.10.01" # VERIFIED: Compose BOM
@@ -29,6 +30,7 @@ robolectric = "4.13" # VERIFIED: Robolectric JVM test framework
 [libraries]
 # AndroidX Core
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "coreSplashscreen" }
 androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }
 androidx-lifecycle-viewmodel-compose = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycle" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
