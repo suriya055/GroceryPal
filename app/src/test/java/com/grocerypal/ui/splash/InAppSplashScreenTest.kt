@@ -70,7 +70,7 @@ class InAppSplashScreenTest {
 
     @Test
     fun testSplashGradientColorsMatchAsset() {
-        assertEquals(Color(0xFFF3FDF5), SplashGradientTop)
-        assertEquals(Color(0xFFC4EFD3), SplashGradientBottom)
+        assertEquals(Color(0xFFF6FDF5), SplashGradientTop)
+        assertEquals(Color(0xFFC2EDD2), SplashGradientBottom)
     }
 }
