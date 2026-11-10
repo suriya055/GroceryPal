@@ -102,29 +102,44 @@ class NavigationLayoutTest {
     }
 
     @Test
-    fun testHomeOverflowMenu_opensAndNavigates() {
+    fun testHomeHeader_onlyLogoTitleAndSearch() {
         composeTestRule.waitForIdle()
 
-        // Open overflow menu
-        composeTestRule.onNodeWithContentDescription("More options").performClick()
+        // Home header contains logo and title
+        composeTestRule.onNodeWithText("GroceryPal").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("GroceryPal Logo").assertIsDisplayed()
+
+        // Search action button is displayed
+        composeTestRule.onNodeWithContentDescription("Search lists").assertIsDisplayed()
+
+        // Gear (Settings) and 3-dot overflow menu MUST NOT exist on Home header
+        composeTestRule.onNodeWithContentDescription("Settings").assertDoesNotExist()
+        composeTestRule.onNodeWithContentDescription("More options").assertDoesNotExist()
+    }
+
+    @Test
+    fun testSettings_reachableViaMoreTab() {
         composeTestRule.waitForIdle()
 
-        // Verify items in overflow menu
-        composeTestRule.onNodeWithText("Weekly Meal Plan").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Compare Product Prices").assertIsDisplayed()
+        // 1. Navigate to More tab from bottom navigation
+        composeTestRule.onNodeWithText("More").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("More Options").assertIsDisplayed()
 
-        // Click Compare Product Prices
-        composeTestRule.onNodeWithText("Compare Product Prices").performClick()
+        // 2. Click Settings & Preferences
+        composeTestRule.onNodeWithText("Settings & Preferences").performClick()
         composeTestRule.waitForIdle()
 
-        // Bottom bar should be hidden on comparison screen
-        composeTestRule.onNodeWithText("Price Comparison").assertIsDisplayed()
+        // 3. Verify on Settings screen: title is displayed, bottom bar is hidden
+        composeTestRule.onNodeWithText("Default Currency").assertIsDisplayed()
         composeTestRule.onNodeWithText("Lists").assertDoesNotExist()
+        composeTestRule.onNodeWithText("More").assertDoesNotExist()
 
-        // Back to Home
-        composeTestRule.onNodeWithContentDescription("Navigate back").performClick()
+        // 4. Navigate back to More screen
+        composeTestRule.onNodeWithContentDescription("Back").performClick()
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithText("Lists").assertIsDisplayed()
+        composeTestRule.onNodeWithText("More Options").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Settings & Preferences").assertIsDisplayed()
     }
 
     @Test
